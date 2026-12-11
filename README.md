@@ -116,6 +116,8 @@ bin/dsh-purge-ios.mjs CLI
 
 详细设计与验证清单见 [`docs/ios-host.md`](./docs/ios-host.md)，上游文档保留在 [`README.upstream.md`](./README.upstream.md)。
 
+旧的外挂方案（`envsync.sh` + 运行时改写插件源码）保留在 [dsh-purge-ios-writable-host](https://github.com/summit-leen/dsh-purge-ios-writable-host)，不再更新，仅作历史参考。
+
 ---
 
 ## 许可与署名
