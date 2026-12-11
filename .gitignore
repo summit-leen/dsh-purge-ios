@@ -1,0 +1,4 @@
+node_modules/
+*.tgz
+dist/envsync*
+.DS_Store

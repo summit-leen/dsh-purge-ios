@@ -1,0 +1,125 @@
+# dsh-purge-ios
+
+**把 dsh-purge 社区版和「只读宿主可写副本」合成一个包，专供 iOS 客户端使用。**
+
+装这一个包就够了：它在首次加载时把引擎依赖整 scope 镜像到 profile，再把补丁打在这份可写副本上。`/opt` 里的原件零字节改动，回滚只删副本。
+
+```
+DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.1
+```
+
+---
+
+## 为什么需要这个包
+
+iOS app 里的引擎依赖树 `/opt/dsh/nodejs-project/node_modules` 是**只读** 的（写入返回 `EPERM`）。上游插件的「应用」按钮会先写 `<file>.dshpurge.bak` 备份，于是在备份阶段就整体失败：
+
+```
+Error: Host backup failed (65 files); patch writes cancelled.
+```
+
+面板因此长期停在 `x/y applied, 大量 pending`。早期做法是外挂 `envsync.sh` + 运行时改写插件源码；本包把这套逻辑收进插件内部，并**不再改写自身源码** —— 「副本优先」的两个解析点（`findAiBase` / `enumeratePatchAiBases`）直接随包发布。
+
+---
+
+## 安装
+
+用 DSH 的插件安装入口装本地 tgz（`package.json` 里 `dsh.install.preferred` 仍是 `tarball`）：
+
+```
+npm pack          # 产出 dsh-purge-ios-1.7.26-ios.1.tgz
+```
+
+然后在宿主里用与社区版相同的方式安装这个 tgz。装完**必须完全退出宿主再打开**（见下面的时序）。
+
+---
+
+## 一次重启才生效（这是设计，不是缺陷）
+
+宿主启动时模块图已经定型，插件是在引擎之后加载的；同进程里再 import 一份副本，就会当场造出第二份实例，报：
+
+```
+prompt section "deployment:persona-prefix" is already registered
+```
+
+所以：
+
+| 时刻 | 发生什么 |
+|---|---|
+| 首次启动 | 插件已加载（引擎还在读 `/opt`）→ 延迟 3 秒自动铺 339 个包 + 落地补丁 → 本次会话**不生效** |
+| 重启宿主 | 引擎解析命中 profile 副本 → 补丁生效，面板显示 `58/58`、`pending 0` |
+| app / 引擎升级 | 启动时引擎指纹与 state 不符 → 自动回滚后重铺 → 再重启一次 |
+| 卸载 / 回滚 | 删副本，引擎回读 `/opt`，宿主必定能启动 |
+
+`state.json`（`$DSH_HOME/dsh-purge-ios/state.json`）里的 `complete: true` 是热路径唯一凭据：只有整 scope 铺完、两道闸门都过才会写，半截副本永远不会被当成宿主根。
+
+---
+
+## 命令行
+
+```
+npx dsh-purge-ios status      # 只读：插件版本 / profile / 引擎 / 包体 N/N / 补丁计数
+npx dsh-purge-ios check       # 自检，0 = 已就绪（含引擎指纹比对）
+npx dsh-purge-ios sync        # 手动铺 + 打（面板卡住时用）
+npx dsh-purge-ios rollback    # 删副本，回到安全态
+npx dsh-purge-ios doctor --json
+```
+
+退出码与旧脚本一致：
+
+| 码 | 含义 |
+|---|---|
+| 0 | 完成 / 无需改动（引擎可写时不铺副本） |
+| 1 | 待同步（`check`） |
+| 2 | 找不到 profile / 引擎 / 目标包 |
+| 3 | 运行期异常 |
+| 4 | 闸门一：依赖版本与引擎不一致，**一个补丁都没写** |
+| 5 | 闸门二：副本全部加载不了，**已中止** |
+
+4 / 5 是主动拒绝，不是失败。
+
+---
+
+## 三条硬约束
+
+1. **必须整 scope 铺平**。只铺补丁目标那几十个包，会让同一个包在 `/opt` 与 profile 各有一份实例，运行时报 `prompt section ... already registered`。
+2. **不写 `/opt`**。只读树只读，写只会得到 `EPERM`。
+3. **同进程不 import 副本**。冒烟一律起子进程；子进程不可用的沙箱里降级为静态检查，并在 state 里记 `degraded`，不假装通过。
+
+---
+
+## 结构
+
+```
+lib/ios/detect.mjs    引擎 / profile / 可写性探针 / 引擎指纹（只读）
+lib/ios/state.mjs     state.json 与同步锁
+lib/ios/hotpath.mjs   core 热路径：complete 才返回副本（5 秒缓存）
+lib/ios/shadow.mjs    整 scope 铺平 + 依赖闭包 + 两道闸门 + 落地 + 回滚
+lib/ios/lifecycle.mjs 启动时判断要不要铺 / 是否过期重建
+bin/dsh-purge-ios.mjs CLI
+```
+
+与上游的两处源码差异，仅此而已：
+
+- `lib/core.js`：`findAiBase()` / `enumeratePatchAiBases()` 先看副本；
+- `lib/index.js`：`patchHost()` 替掉 4 处 `resolveInstance().host`，并在 `apply()` 里挂上生命周期。
+
+其余全部是上游 1.7.26 原样代码（含面板、补丁表、演练台）。
+
+---
+
+## 与上游的关系
+
+- 上游：[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区维护版，MIT），本包 fork 自 `v1.7.26`。
+- 包名改成 `dsh-purge-ios` 是为了与社区版区分，避免互相覆盖；内部身份、安装/更新/修复路径都已跟着改名。
+- 更新源指向本仓库；上游发版后会以 `git merge upstream/master` 跟版，冲突集中在上面两处 + 包名。
+
+详细设计与验证清单见 [`docs/ios-host.md`](./docs/ios-host.md)，上游文档保留在 [`README.upstream.md`](./README.upstream.md)。
+
+---
+
+## 许可与署名
+
+MIT，见 [`LICENSE`](./LICENSE)。原作者与贡献者署名保留在 [`NOTICE.md`](./NOTICE.md)、[`CONTRIBUTORS.md`](./CONTRIBUTORS.md) 与 `package.json` 的 `contributors` 字段。
+
+仅用于你**自己拥有并获授权** 的本机环境。
