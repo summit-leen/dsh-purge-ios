@@ -40,6 +40,12 @@ The panel then sits at `x/y applied, lots of pending` forever. The earlier appro
 
 ---
 
+## Why not a thin wrapper
+
+A thin wrapper (depend on the community build, override only the read/write paths) is semantically cleaner but fails three ways on iOS: the device is usually offline so dependencies cannot be resolved; one package present in both `/opt` and the profile throws `prompt section ... already registered`, which can only be avoided by mirroring the whole scope; and leaving identity and update source alone means the two packages overwrite each other. Vendoring trades code size for offline usability and a single identity; the cost is running the sync script on each upstream release.
+
+This package is therefore a **porting layer**, not a replacement for the community build: all 74 patches, the matching engine, the panel and the updater stay upstream verbatim, with exactly five touch points. Boundaries, red lines, and "which layer owns this bug" are documented in [`docs/porting.md`](./docs/porting.md).
+
 ## Install
 
 First make sure the community build is not installed. This package and `dsh-purge-community` are two packagings of the same upstream; installing both means two bundle entries and two patch passes. Uninstall the community build from the panel first.
@@ -134,6 +140,7 @@ lib/ios/shadow.mjs    whole-scope mirror + dependency closure + two gates + appl
 lib/ios/lifecycle.mjs boot-time decision: mirror, fill gaps, or rebuild when stale
 bin/dsh-purge-ios.mjs CLI
 docs/self-heal.md     self-heal matrix and how to test it
+docs/porting.md       what belongs to upstream vs. this layer
 docs/test-report-2026-12-11.md  device test report (numbers below)
 CHANGELOG.md          change log
 ```

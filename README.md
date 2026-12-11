@@ -40,6 +40,12 @@ Error: Host backup failed (65 files); patch writes cancelled.
 
 ---
 
+## 为什么不是薄封装
+
+薄封装（依赖社区版、只覆盖读写路径）在语义上更干净，但在 iOS 上过不了三关：常年断网装不进依赖；同一个包在 `/opt` 与 profile 各一份就报 `prompt section ... already registered`，要避免只能整 scope 铺平；包身份与更新源不改就会两个包互相覆盖。所以这里选择整份并入——**用代码体积换离线可用与单一身份**，代价是跟版要跑脚本。
+
+这个包的定位因此是**移植层**，不是社区版的替代品：上游的 74 条补丁、匹配引擎、面板、更新器全部原样保留，只在五处与上游相交。边界、红线、以及「某个 bug 该算谁的问题」都写在 [`docs/porting.md`](./docs/porting.md)。
+
 ## 安装
 
 先确认没有装社区版：本包与 `dsh-purge-community` 是**同一个上游的不同打包**，两个同时装会各插一行、各打一遍补丁。如已安装社区版，先在插件面板卸载，再装本包。
@@ -135,6 +141,7 @@ lib/ios/shadow.mjs    整 scope 铺平 + 依赖闭包 + 两道闸门 + 落地 + 
 lib/ios/lifecycle.mjs 启动时判断要不要铺 / 补缺包 / 过期重建
 bin/dsh-purge-ios.mjs CLI
 docs/self-heal.md     自愈矩阵与自测方法
+docs/porting.md       移植层边界：哪些属于上游、哪些属于本层
 docs/release-ios2-fix.md  本版本的发布方式与验证清单
 CHANGELOG.md          变更日志
 ```
