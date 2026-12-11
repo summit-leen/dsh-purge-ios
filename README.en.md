@@ -1,0 +1,177 @@
+# dsh-purge-ios
+
+[中文](./README.md) | **English**
+
+**The dsh-purge community build and the writable-host layer, packaged as a single plugin for iOS.**
+
+One package is all you install. On first load it mirrors the entire engine dependency scope into the profile and applies patches to that writable copy. Not a byte changes under `/opt`, and rolling back means deleting the copy.
+
+```
+DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.7.26 · this package 1.7.26-ios.2
+```
+
+---
+
+## Why this package exists
+
+Inside the iOS app the engine dependency tree at `/opt/dsh/nodejs-project/node_modules` is **read-only** — any write returns `EPERM`. The upstream "Apply" button first writes `<file>.dshpurge.bak` next to each file, so it fails wholesale during the backup phase:
+
+```
+Error: Host backup failed (65 files); patch writes cancelled.
+```
+
+The panel then sits at `x/y applied, lots of pending` forever. The earlier approach was an external `envsync.sh` plus runtime string surgery on the plugin's own source. This package moves that logic inside the plugin and **no longer rewrites itself** — the two "copy wins" resolution points (`findAiBase` / `enumeratePatchAiBases`) ship as source.
+
+---
+
+## Install
+
+First make sure the community build is not installed. This package and `dsh-purge-community` are two packagings of the same upstream; installing both means two bundle entries and two patch passes. Uninstall the community build from the panel first.
+
+Install the local tarball through DSH's normal plugin install entry (`dsh.install.preferred` stays `tarball`):
+
+```
+npm pack          # produces dsh-purge-ios-1.7.26-ios.2.tgz
+```
+
+Then install that tgz the same way you install the community build. **Fully quit and reopen the host afterwards** — see the timeline below.
+
+---
+
+## One restart is required (by design, not a defect)
+
+The module graph is fixed when the host boots, and the plugin loads after the engine. Importing a second copy in the same process immediately produces a duplicate instance:
+
+```
+prompt section "deployment:persona-prefix" is already registered
+```
+
+So:
+
+| Moment | What happens |
+|---|---|
+| First boot | Plugin loads (engine still reads `/opt`) → after a 3 s delay it mirrors 339 packages and applies patches → **not effective in this session** |
+| Restart | The engine resolves to the profile copy → patches take effect, panel shows `58/58`, `pending 0` |
+| App / engine upgrade | Boot sees a fingerprint mismatch → rollback, then re-mirror → one more restart |
+| Copy deleted / packages missing / half-copied | Boot finds an incomplete state or a missing ready sentinel → re-mirror (only the missing packages) → one more restart |
+| Uninstall / rollback | The copy is deleted, the engine reads `/opt` again, the host always boots |
+
+`state.json`'s `complete: true` **plus** the ready sentinel `.ios-shadow-ready` in the copy root are the only credential the hot path trusts. It is written only after the whole scope is mirrored and both gates pass. Half-copied trees, hand-deleted packages, and pre-upgrade copies with a stale fingerprint are never treated as the host root.
+
+On every boot the hot path makes three cheap checks: read state, look for the sentinel, compare the engine fingerprint. If any check fails it falls back to `/opt` and triggers a re-mirror in the background.
+
+---
+
+## CLI
+
+```
+npx dsh-purge-ios status      # read-only: plugin / profile / engine / packages N/N / patch counts
+npx dsh-purge-ios check       # self-check, 0 = ready (sentinel + engine fingerprint included)
+npx dsh-purge-ios sync        # manual mirror + apply (when the panel is stuck)
+npx dsh-purge-ios rollback    # delete the copy, back to the safe state
+npx dsh-purge-ios doctor --json
+```
+
+Exit codes match the old scripts:
+
+| Code | Meaning |
+|---|---|
+| 0 | Done / nothing to do (engine writable → no copy is made) |
+| 1 | Out of sync (`check`: missing packages, missing sentinel, or stale fingerprint) |
+| 2 | Profile / engine / target packages not found |
+| 3 | Runtime exception |
+| 4 | Gate one: dependency versions differ from the engine, **not a single patch written** |
+| 5 | Gate two: none of the copies load, **aborted** |
+
+4 and 5 are deliberate refusals, not failures.
+
+---
+
+## Panel and uninstall
+
+- The status strip gains an **`iOS 副本 339/339`** item (the panel UI is Chinese-only), only on a read-only host, with a tooltip explaining the mechanism.
+  Right after mirroring it reads **`· 待重启生效`**; after a restart it is normal; after an app upgrade it reads **`· 需重建`** and the next boot rebuilds automatically.
+- Uninstall goes through the plugin's own uninstall entry. In copy mode it skips reverting patches one by one (the whole mirror is about to be deleted) and removes the mirror plus state at the end, so the engine reads `/opt` again. It only falls back to `revertAll` if deletion fails.
+
+---
+
+## Three hard constraints
+
+1. **Mirror the whole scope.** Mirroring only the few dozen patch-target packages leaves the same package with an instance in both `/opt` and the profile, and the runtime throws `prompt section ... already registered`.
+2. **Never write to `/opt`.** It is read-only; writing only yields `EPERM`.
+3. **Never import the copy in-process.** Smoke tests always run in a subprocess; on sandboxes where spawning is unavailable it degrades to static checks and records `degraded` in state rather than pretending to pass.
+
+---
+
+## Layout
+
+```
+lib/ios/detect.mjs    engine / profile / writability probe / engine fingerprint (read-only)
+lib/ios/state.mjs     state.json, ready sentinel, sync lock
+lib/ios/hotpath.mjs   core hot path: state + sentinel + fingerprint must all pass (5 s cache)
+lib/ios/shadow.mjs    whole-scope mirror + dependency closure + two gates + apply + rollback
+lib/ios/lifecycle.mjs boot-time decision: mirror, fill gaps, or rebuild when stale
+bin/dsh-purge-ios.mjs CLI
+docs/self-heal.md     self-heal matrix and how to test it
+docs/test-report-2026-12-11.md  device test report (numbers below)
+CHANGELOG.md          change log
+```
+
+That is the whole difference from upstream — two source touch points:
+
+- `lib/core.js`: `findAiBase()` / `enumeratePatchAiBases()` look at the copy first;
+- `lib/index.js`: `patchHost()` replaces four `resolveInstance().host` call sites, and `apply()` hooks the lifecycle.
+
+Everything else is upstream 1.7.26 verbatim (panel, patch table, drill ground).
+
+---
+
+## Measured on device
+
+Isolated fixture on an iPhone-class host (`DSH 0.2.2-rc.4`, profile `web`, `DSH_HOME` pointed at a throwaway dir), full numbers in [`docs/test-report-2026-12-11.md`](./docs/test-report-2026-12-11.md):
+
+| Item | Result |
+|---|---|
+| Mirror | 339 packages, deps placed 76 / reused 103, **248 dependencies all at the same version**, smoke **45/45**, 74 items (**67 ok / 7 no target**), ~20 s |
+| Ready sentinel | `.ios-shadow-ready` written with `{"fingerprint":"53b0d3162a31fe5b","copied":339}` |
+| Patch really landed | `#22` read limit is `1e4` inside the copy; 62 `.dshpurge.bak` files |
+| Self-heal matrix | 8/8 cases pass (delete packages, delete sentinel, delete whole scope, corrupt fingerprint, no-op rerun, `autoPrepare:false`, rollback, re-mirror) |
+| Tarball | 400 entries, installs from tgz, `check` returns 0, downloaded asset is byte-identical to the local build |
+
+Not yet covered on a real device (see §4 of the report): replacing the community build in the live profile, the panel row (the iOS app does not render plugin browser code), the uninstall path in a real install, and the runtime probe after two restarts.
+
+---
+
+## Keeping up with upstream, and CI
+
+```bash
+node scripts/sync-upstream.mjs --to v1.7.27 --dry-run   # preview what would change
+node scripts/sync-upstream.mjs --to v1.7.27 --ci        # overlay → rename → re-hook → gates
+npm run ci                                              # hooks + full test suite + panel bundle + pack manifest
+```
+
+This fork started from an upstream snapshot, so it has no upstream history and does not use `git merge`. Instead it overlays the upstream files and re-pins the hooks with `scripts/apply-ios-hooks.mjs`. The conflict surface is always the same three files — `core.js`, `index.js`, `package.json`. If upstream changes the shape of those functions, the script fails loudly with the exact missing anchor instead of silently shipping half a feature.
+
+`test/ios-anchors.test.mjs` pins the hooks, the package identity, and the `cordis.patch.yml` self-references, so the test suite tells you right away if a sync dropped something.
+
+The GitHub Actions workflow lives in [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml); copy it to `.github/workflows/` to enable it. (It is not enabled in this repo yet: committing workflow files needs a token with `workflow` scope.)
+
+---
+
+## Relationship to upstream
+
+- Upstream: [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) (community build, MIT). This package forks `v1.7.26`.
+- The package was renamed to `dsh-purge-ios` so it cannot silently overwrite the community build. The internal identity, install/update/repair paths were renamed with it.
+- The update source points at this repository. Upstream releases are followed with `scripts/sync-upstream.mjs`, not a plain merge.
+
+Design notes and the on-device checklist are in [`docs/ios-host.md`](./docs/ios-host.md); upstream documentation is kept as [`README.upstream.md`](./README.upstream.md).
+
+The earlier external approach (`envsync.sh` plus runtime source rewriting) is preserved at [dsh-purge-ios-writable-host](https://github.com/summit-leen/dsh-purge-ios-writable-host) for history only and is no longer updated.
+
+---
+
+## License and attribution
+
+MIT, see [`LICENSE`](./LICENSE). Original author and contributor credits are kept in [`NOTICE.md`](./NOTICE.md), [`CONTRIBUTORS.md`](./CONTRIBUTORS.md) and the `contributors` field of `package.json`.
+
+For use only on machines **you own and are authorized to modify**.

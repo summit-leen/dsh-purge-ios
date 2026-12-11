@@ -1,5 +1,7 @@
 # dsh-purge-ios
 
+**中文** | [English](./README.en.md)
+
 **把 dsh-purge 社区版和「只读宿主可写副本」合成一个包，专供 iOS 客户端使用。**
 
 装这一个包就够了：它在首次加载时把引擎依赖整 scope 镜像到 profile，再把补丁打在这份可写副本上。`/opt` 里的原件零字节改动，回滚只删副本。
@@ -148,7 +150,7 @@ GitHub Actions 配置放在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)，复�
 
 - 上游：[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区维护版，MIT），本包 fork 自 `v1.7.26`。
 - 包名改成 `dsh-purge-ios` 是为了与社区版区分，避免互相覆盖；内部身份、安装/更新/修复路径都已跟着改名。
-- 更新源指向本仓库；上游发版后会以 `git merge upstream/master` 跟版，冲突集中在上面两处 + 包名。
+- 更新源指向本仓库；上游发版后用 `scripts/sync-upstream.mjs` 跟版（覆盖上游文件 → 重打钩），冲突集中在上面两处 + 包名。
 
 详细设计与验证清单见 [`docs/ios-host.md`](./docs/ios-host.md)，上游文档保留在 [`README.upstream.md`](./README.upstream.md)。
 
