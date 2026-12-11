@@ -139,3 +139,28 @@ test("引擎可写时 sync 直接跳过", async () => {
     fs.rmSync(f.root, { recursive: true, force: true });
   }
 });
+
+test("lightStatus：铺完是 restart-pending，下次启动翻 active", async () => {
+  const f = fixture();
+  fs.chmodSync(f.ai, 0o555);
+  try {
+    resetShadowCache();
+    const res = await shadow.sync({ home: f.home, targetsOverride: [path.join(f.ai, "pkg-a")] });
+    assert.equal(res.code, 0, res.lines.join("\n"));
+
+    const light = shadow.lightStatus({ home: f.home });
+    assert.equal(light.mode, "shadow");
+    assert.equal(light.phase, "restart-pending", "刚铺完还没重启，应提示待重启");
+    assert.equal(light.copied, light.total);
+    assert.ok(light.total >= 2);
+
+    const { ensure } = await import("../lib/ios/lifecycle.mjs");
+    const r = await ensure({ home: f.home });
+    assert.equal(r.action, "none");
+    assert.equal(shadow.lightStatus({ home: f.home }).phase, "active");
+  } finally {
+    fs.chmodSync(f.ai, 0o755);
+    delete process.env.DSH_ENGINE;
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
+});

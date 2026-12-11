@@ -1,0 +1,23 @@
+# 复制到 .github/workflows/ios-ci.yml 即启用（本仓库暂未启用：
+# 提交 workflow 文件需要带 workflow scope 的 token）。
+name: ios-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安装依赖
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-audit --no-fund --prefix packages/purge-panel
+      - name: 全部闸门
+        run: node scripts/ci.mjs

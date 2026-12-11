@@ -80,6 +80,15 @@ npx dsh-purge-ios doctor --json
 
 ---
 
+## 面板与卸载
+
+- 状态页顶部会多一项 **`iOS 副本 339/339`**：只读宿主上才出现，鼠标悬停说明整套机制。
+  刚铺完显示 **`· 待重启生效`**，重启后变正常；app 升级后显示 **`· 需重建`**，下次启动自动重建。
+- 卸载走的是插件原本的卸载入口：副本模式下不再逐条还原补丁（整份镜像马上要删），
+  卸载末尾直接把镜像和 state 一起删掉，引擎回读 `/opt`。删除失败才退回逐条还原。
+
+---
+
 ## 三条硬约束
 
 1. **必须整 scope 铺平**。只铺补丁目标那几十个包，会让同一个包在 `/opt` 与 profile 各有一份实例，运行时报 `prompt section ... already registered`。
@@ -105,6 +114,25 @@ bin/dsh-purge-ios.mjs CLI
 - `lib/index.js`：`patchHost()` 替掉 4 处 `resolveInstance().host`，并在 `apply()` 里挂上生命周期。
 
 其余全部是上游 1.7.26 原样代码（含面板、补丁表、演练台）。
+
+---
+
+## 跟版与 CI
+
+```bash
+node scripts/sync-upstream.mjs --to v1.7.27 --dry-run   # 先看会动哪些文件
+node scripts/sync-upstream.mjs --to v1.7.27 --ci        # 覆盖上游 → 改名 → 重打钩 → 跑闸门
+npm run ci                                              # 钩子齐备 + 全量测试 + 面板 bundle + 打包清单
+```
+
+fork 没有上游提交历史，跟版不用 `git merge`，而是「覆盖上游文件 → 重打钩」：
+冲突永远只有 `core.js` / `index.js` / `package.json` 三处，由 `scripts/apply-ios-hooks.mjs` 自动钉回去；
+上游若改了这两处函数的结构，脚本会直接报出缺失的锚点，不会静默产出半截逻辑。
+
+`test/ios-anchors.test.mjs` 把这些钩子、包身份、`cordis.patch.yml` 自引用都钉死了，跟版后跑测试就知道有没有漏。
+
+GitHub Actions 配置放在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)，复制到 `.github/workflows/` 即启用
+（当前仓库未启用：提交 workflow 文件需要带 `workflow` scope 的 token）。
 
 ---
 

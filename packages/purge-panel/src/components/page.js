@@ -109,6 +109,29 @@ export function StatusStrip({ info }) {
       "插件 ",
       h("b", null, info?.plugin_version || __PANEL_VERSION__),
     ),
+    // [dsh-purge-ios] 只在只读宿主（副本模式）出现：镜像数 + 是否待重启
+    info?.ios?.mode === "shadow"
+      ? h(
+          "span",
+          { className: "dshpp-strip-item" },
+          "iOS 副本 ",
+          h(
+            "b",
+            null,
+            `${info.ios.copied || 0}/${info.ios.total || 0}`,
+            info.ios.phase === "restart-pending"
+              ? " · 待重启生效"
+              : info.ios.phase === "stale"
+                ? " · 需重建"
+                : "",
+          ),
+          h(
+            HelpTip,
+            { title: "iOS 可写副本" },
+            "iOS 的引擎依赖树只读（写入 EPERM），补丁打在 profile 里的整 scope 镜像上。这里显示已镜像 / 应镜像的包数；首次铺完、以及 app 升级重建后，都要重启宿主才生效。",
+          ),
+        )
+      : null,
   );
 }
 

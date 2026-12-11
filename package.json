@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-ios",
-  "version": "1.7.26-ios.1",
+  "version": "1.7.26-ios.2",
   "description": "（iOS 专用分支）dsh-purge 社区版 + 只读宿主可写副本层：在 iOS app 内把引擎依赖整 scope 镜像到 profile 再打补丁，原件零改动。",
   "type": "module",
   "main": "lib/index.js",
@@ -57,7 +57,9 @@
     "build:market": "node scripts/build-market.mjs",
     "test:maintenance:electron": "node scripts/check-maintenance-runtime.mjs",
     "test:next-host": "node --test test/resolve-instance-target.test.mjs test/owner-review-fixes.test.mjs test/http-handlers-target.test.mjs test/windows-lock.test.mjs",
-    "test:ios": "node --test test/ios-shadow.test.mjs"
+    "test:ios": "node --test test/ios-shadow.test.mjs test/ios-anchors.test.mjs",
+    "ci": "node scripts/ci.mjs",
+    "sync:upstream": "node scripts/sync-upstream.mjs"
   },
   "license": "MIT",
   "keywords": [
@@ -106,7 +108,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.7.26-ios.1/dsh-purge-ios-1.7.26-ios.1.tgz",
+      "tarball": "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.7.26-ios.2/dsh-purge-ios-1.7.26-ios.2.tgz",
       "git": "https://github.com/summit-leen/dsh-purge-ios.git"
     },
     "compatibility": {

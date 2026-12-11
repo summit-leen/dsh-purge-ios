@@ -110,18 +110,24 @@ state（`$DSH_HOME/dsh-purge-ios/state.json`）：
 
 第 4 条是唯一能证明「运行期真的生效」的一步，其余都只证明文件落对位置。
 
+## 6.1 面板与卸载（M2）
+
+- `/dsh-purge/status` 多返回一个 `ios` 字段（`mode` / `phase` / `copied` / `total` / `patches`），
+  面板 `StatusStrip` 只在 `mode === "shadow"` 时追加一项 `iOS 副本 N/N`。
+- `phase` 由 state 决定：铺完是 `restart-pending`，能读到副本的下一次启动翻成 `active`；
+  引擎版本变化时轻量判定为 `stale`，面板显示「需重建」。
+- 卸载：副本模式下跳过逐条还原，末尾 `removeShadow()` 直接删镜像 + state；失败才回退 `revertAll`。
+
 ## 7. 跟版流程
 
 ```bash
-git remote add upstream https://github.com/kingcharleslzy-ai/dsh-purge.git
-git fetch upstream --tags
-git merge upstream/master      # 冲突集中在 core.js / index.js / package.json
-node --test test/*.test.mjs    # 上游 800+ 用例应全绿
-node --test test/ios-shadow.test.mjs
-npm pack
+node scripts/sync-upstream.mjs --to v1.7.27 --dry-run   # 预览覆盖范围
+node scripts/sync-upstream.mjs --to v1.7.27 --ci        # 覆盖 + 改名 + 重打钩 + 全量闸门
 ```
 
-改名带来的冲突是成片的，但都是机械冲突：包名、仓库 URL。合并后重跑 `npm test` 即可确认。
+fork 从上游快照起，没有上游提交历史，所以不用 `git merge`：直接覆盖上游文件，
+再用 `apply-ios-hooks.mjs` 把三处钩子钉回去。上游改了 `findAiBase` / `enumeratePatchAiBases`
+的结构时，脚本会报「锚点缺失」并列出位置，需要人工对齐 `lib/ios` 与上游对应实现。
 
 ## 8. 已知风险
 

@@ -14082,8 +14082,25 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       "\u63D2\u4EF6 ",
-      h("b", null, info?.plugin_version || "1.7.26")
-    )
+      h("b", null, info?.plugin_version || "1.7.26-ios.2")
+    ),
+    // [dsh-purge-ios] 只在只读宿主（副本模式）出现：镜像数 + 是否待重启
+    info?.ios?.mode === "shadow" ? h(
+      "span",
+      { className: "dshpp-strip-item" },
+      "iOS \u526F\u672C ",
+      h(
+        "b",
+        null,
+        `${info.ios.copied || 0}/${info.ios.total || 0}`,
+        info.ios.phase === "restart-pending" ? " \xB7 \u5F85\u91CD\u542F\u751F\u6548" : info.ios.phase === "stale" ? " \xB7 \u9700\u91CD\u5EFA" : ""
+      ),
+      h(
+        HelpTip,
+        { title: "iOS \u53EF\u5199\u526F\u672C" },
+        "iOS \u7684\u5F15\u64CE\u4F9D\u8D56\u6811\u53EA\u8BFB\uFF08\u5199\u5165 EPERM\uFF09\uFF0C\u8865\u4E01\u6253\u5728 profile \u91CC\u7684\u6574 scope \u955C\u50CF\u4E0A\u3002\u8FD9\u91CC\u663E\u793A\u5DF2\u955C\u50CF / \u5E94\u955C\u50CF\u7684\u5305\u6570\uFF1B\u9996\u6B21\u94FA\u5B8C\u3001\u4EE5\u53CA app \u5347\u7EA7\u91CD\u5EFA\u540E\uFF0C\u90FD\u8981\u91CD\u542F\u5BBF\u4E3B\u624D\u751F\u6548\u3002"
+      )
+    ) : null
   );
 }
 function LayoutNotice({ info }) {
@@ -14144,11 +14161,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.7.26") return null;
+  if (!backend || backend === "1.7.26-ios.2") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `\u5B98\u65B9\u7248\u672C ${backend}\uFF1B\u754C\u9762 ${"1.7.26"}\u3002\u4E24\u8005\u4E0D\u4E00\u81F4\u65F6\u8BBE\u7F6E\u53EF\u80FD\u4E0D\u751F\u6548\uFF0C\u8BF7\u66F4\u65B0\u5230\u540C\u4E00\u7248\u672C\u540E\u91CD\u542F DSH\u3002`
+    `\u5B98\u65B9\u7248\u672C ${backend}\uFF1B\u754C\u9762 ${"1.7.26-ios.2"}\u3002\u4E24\u8005\u4E0D\u4E00\u81F4\u65F6\u8BBE\u7F6E\u53EF\u80FD\u4E0D\u751F\u6548\uFF0C\u8BF7\u66F4\u65B0\u5230\u540C\u4E00\u7248\u672C\u540E\u91CD\u542F DSH\u3002`
   );
 }
 function PurgePage() {
@@ -14181,7 +14198,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            "\u793E\u533A\u7248 1.7.26"
+            "\u793E\u533A\u7248 1.7.26-ios.2"
           ) : null
         )
       )
@@ -15356,7 +15373,7 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.7.26");
+    return h("span", null, "Purge \xB7 1.7.26-ios.2");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 function PanelOverlays() {
