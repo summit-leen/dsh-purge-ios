@@ -2,6 +2,10 @@
 
 **中文** | [English](./README.en.md)
 
+![release](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=release)
+![license](https://img.shields.io/badge/license-MIT%20%2B%20non--commercial-lightgrey)
+![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
+
 **把 dsh-purge 社区版和「只读宿主可写副本」合成一个包，专供 iOS 客户端使用。**
 
 装这一个包就够了：它在首次加载时把引擎依赖整 scope 镜像到 profile，再把补丁打在这份可写副本上。`/opt` 里的原件零字节改动，回滚只删副本。
@@ -9,6 +13,8 @@
 ```
 DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.2
 ```
+
+许可：上游 MIT + iOS 新增部分非商用，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（[English](#许可与署名)）
 
 ---
 
@@ -91,6 +97,10 @@ npx dsh-purge-ios doctor --json
 
 - 状态页顶部会多一项 **`iOS 副本 339/339`**：只读宿主上才出现，鼠标悬停说明整套机制。
   刚铺完显示 **`· 待重启生效`**，重启后变正常；app 升级后显示 **`· 需重建`**，下次启动自动重建。
+
+![iOS 宿主上的 Purge 面板：磁盘写入 58/58、待应用 0](./docs/assets/purge-panel.jpg)
+
+_DSH 0.2.2-rc.4 · 插件 1.7.26 · 磁盘写入 58/58 · 待应用 0 · 未启用 2 · 本端不适用 14_
 - 卸载走的是插件原本的卸载入口：副本模式下不再逐条还原补丁（整份镜像马上要删），
   卸载末尾直接把镜像和 state 一起删掉，引擎回读 `/opt`。删除失败才退回逐条还原。
 
@@ -101,6 +111,10 @@ npx dsh-purge-ios doctor --json
 1. **必须整 scope 铺平**。只铺补丁目标那几十个包，会让同一个包在 `/opt` 与 profile 各有一份实例，运行时报 `prompt section ... already registered`。
 2. **不写 `/opt`**。只读树只读，写只会得到 `EPERM`。
 3. **同进程不 import 副本**。冒烟一律起子进程；子进程不可用的沙箱里降级为静态检查，并在 state 里记 `degraded`，不假装通过。
+
+## 数据与隐私
+
+插件**不联网、无遥测、不收集任何使用数据**。state、日志、备份全部留在本机 `$DSH_HOME/dsh-purge-ios/` 与 profile 副本内，卸载时随副本一起删除；补丁内容只写进副本，不回传、不上报。
 
 ---
 
@@ -157,6 +171,12 @@ GitHub Actions 配置放在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)，复�
 旧的外挂方案（`envsync.sh` + 运行时改写插件源码）保留在 [dsh-purge-ios-writable-host](https://github.com/summit-leen/dsh-purge-ios-writable-host)，不再更新，仅作历史参考。
 
 ---
+
+## 参与
+
+- 提 PR 前读 [`CONTRIBUTING.md`](./CONTRIBUTING.md)：`npm run ci` 必须全绿，四条硬约束不能破。
+- 参与即视为同意 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md)；讨论技术，不评价人。
+- 发现安全问题**不要开公开 Issue**，走 [`SECURITY.md`](./SECURITY.md) 里的私密渠道。
 
 ## 许可与署名
 

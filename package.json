@@ -63,27 +63,24 @@
     "ci": "node scripts/ci.mjs",
     "sync:upstream": "node scripts/sync-upstream.mjs"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE-NONCOMMERCIAL.md",
   "keywords": [
     "deepseek",
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "purge-community",
     "prompt-management",
     "rules",
     "agent",
     "backup",
     "rollback",
     "compatibility",
-    "破甲",
-    "jailbreak",
-    "prompt-injection",
-    "无限制模式",
-    "unrestricted",
     "ios",
     "writable-host",
-    "eperm"
+    "eperm",
+    "read-only-host",
+    "non-commercial",
+    "source-available"
   ],
   "repository": {
     "type": "git",

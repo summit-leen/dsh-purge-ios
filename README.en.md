@@ -2,6 +2,10 @@
 
 [中文](./README.md) | **English**
 
+![release](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=release)
+![license](https://img.shields.io/badge/license-MIT%20%2B%20non--commercial-lightgrey)
+![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
+
 **The dsh-purge community build and the writable-host layer, packaged as a single plugin for iOS.**
 
 One package is all you install. On first load it mirrors the entire engine dependency scope into the profile and applies patches to that writable copy. Not a byte changes under `/opt`, and rolling back means deleting the copy.
@@ -9,6 +13,8 @@ One package is all you install. On first load it mirrors the entire engine depen
 ```
 DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.7.26 · this package 1.7.26-ios.2
 ```
+
+License: MIT upstream + non-commercial for the iOS additions, see [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md).
 
 ---
 
@@ -91,6 +97,10 @@ Exit codes match the old scripts:
 
 - The status strip gains an **`iOS 副本 339/339`** item (the panel UI is Chinese-only), only on a read-only host, with a tooltip explaining the mechanism.
   Right after mirroring it reads **`· 待重启生效`**; after a restart it is normal; after an app upgrade it reads **`· 需重建`** and the next boot rebuilds automatically.
+
+![The Purge panel on an iOS host: 58/58 writes, 0 pending](./docs/assets/purge-panel.jpg)
+
+_DSH 0.2.2-rc.4 · plugin 1.7.26 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable_
 - Uninstall goes through the plugin's own uninstall entry. In copy mode it skips reverting patches one by one (the whole mirror is about to be deleted) and removes the mirror plus state at the end, so the engine reads `/opt` again. It only falls back to `revertAll` if deletion fails.
 
 ---
@@ -100,6 +110,10 @@ Exit codes match the old scripts:
 1. **Mirror the whole scope.** Mirroring only the few dozen patch-target packages leaves the same package with an instance in both `/opt` and the profile, and the runtime throws `prompt section ... already registered`.
 2. **Never write to `/opt`.** It is read-only; writing only yields `EPERM`.
 3. **Never import the copy in-process.** Smoke tests always run in a subprocess; on sandboxes where spawning is unavailable it degrades to static checks and records `degraded` in state rather than pretending to pass.
+
+## Data and privacy
+
+The plugin makes **no network calls and collects no telemetry**. State, logs and backups stay on the machine, under `$DSH_HOME/dsh-purge-ios/` and inside the profile mirror; uninstalling removes them with the mirror. Patch content is written to the mirror only — nothing is uploaded or reported.
 
 ---
 
@@ -169,6 +183,12 @@ Design notes and the on-device checklist are in [`docs/ios-host.md`](./docs/ios-
 The earlier external approach (`envsync.sh` plus runtime source rewriting) is preserved at [dsh-purge-ios-writable-host](https://github.com/summit-leen/dsh-purge-ios-writable-host) for history only and is no longer updated.
 
 ---
+
+## Contributing
+
+- Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before a PR: `npm run ci` must be green and the four hard constraints must hold.
+- Participating means accepting [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md): critique the work, not the person.
+- Found a security issue? **Do not open a public issue** — use the private channel in [`SECURITY.md`](./SECURITY.md).
 
 ## License and attribution
 

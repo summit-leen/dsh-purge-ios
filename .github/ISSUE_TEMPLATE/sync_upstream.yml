@@ -1,0 +1,48 @@
+name: "跟版 / Sync upstream"
+description: "上游发了新版本，锚点失配或闸门失败。Upstream released; anchors mismatch or gates fail."
+title: "[sync] v"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        跟版必须走脚本，不要手改：`node scripts/sync-upstream.mjs --to <tag> --dry-run`。不要用 `git merge`（fork 没有上游历史）。
+        Always use the script, never hand edits or `git merge` (this fork has no upstream history).
+  - type: input
+    id: tag
+    attributes:
+      label: "上游 tag / Upstream tag"
+      placeholder: "v1.7.27"
+    validations:
+      required: true
+  - type: textarea
+    id: dryrun
+    attributes:
+      label: "--dry-run 输出 / dry-run output"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: anchors
+    attributes:
+      label: "锚点报错 / Anchor errors"
+      description: "`apply-ios-hooks.mjs` 报出的缺失锚点原文。Paste the missing-anchor output verbatim."
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: files
+    attributes:
+      label: "受影响文件 / Affected files"
+      description: "预期只有 core.js / index.js / package.json 三处冲突。Only these three should conflict."
+    validations:
+      required: true
+  - type: dropdown
+    id: ci
+    attributes:
+      label: "npm run ci 结果 / ci result"
+      options:
+        - 全绿 / green
+        - 失败（已贴日志）/ failing, log attached
+        - 未跑 / not run
+    validations:
+      required: true

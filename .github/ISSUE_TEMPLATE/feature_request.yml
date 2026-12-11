@@ -1,0 +1,59 @@
+name: "功能建议 / Feature request"
+description: "新的补丁、判定逻辑、CLI 能力或文档改进。A new patch, gate rule, CLI capability, or doc improvement."
+title: "[feat] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这个仓库只做一件事：让 dsh-purge 在只读 iOS 引擎树上可用。与这件事无关的重构一般不会合并。
+        This repo does one thing: make dsh-purge work on a read-only iOS engine tree. Unrelated refactors are usually declined.
+  - type: dropdown
+    id: area
+    attributes:
+      label: "涉及范围 / Area"
+      options:
+        - 补丁表 / Patch table
+        - 镜像与闸门 / Mirror and gates (lib/ios/shadow.mjs)
+        - 热路径与自愈 / Hot path and self-heal (hotpath/lifecycle)
+        - CLI
+        - 面板 / Panel
+        - 文档与 CI / Docs and CI
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "要解决什么问题 / Problem"
+      description: "现在的行为是什么，为什么不够。Current behaviour and why it falls short."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "建议做法 / Proposal"
+      description: "尽量贴到具体文件或函数。Point at concrete files or functions."
+    validations:
+      required: true
+  - type: textarea
+    id: breakage
+    attributes:
+      label: "会破坏什么 / What it could break"
+      description: "是否触碰四条硬约束（不写 /opt、整 scope 铺平、同进程不 import 副本、不改包身份）。Any of the four hard constraints involved?"
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: "怎么验证 / How to verify"
+      description: "计划用哪个破坏场景的测试。Which destructive scenario would prove it."
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: "提交前确认 / Before submitting"
+      options:
+        - label: 这不是商业分发或 SaaS 化需求 / Not a commercial-distribution or SaaS request
+          required: true
+        - label: 已搜索现有 Issue / Searched existing issues
+          required: true

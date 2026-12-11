@@ -1,3 +1,21 @@
+Scope note / 范围声明 (added by the dsh-purge-ios fork, 2026-12-11)
+
+This file covers the upstream dsh-purge code that this repository forked (v1.7.26),
+and it applies to that code only. The code added by this fork — lib/ios/**, bin/,
+scripts/, test/ios-*, and the fork's own documentation — is licensed under
+LICENSE-NONCOMMERCIAL.md, which forbids commercial and for-profit use and any
+illegal use. Where the two conflict, this file governs the upstream code and
+LICENSE-NONCOMMERCIAL.md governs the additions. The MIT text below must be kept
+intact in every copy or redistribution.
+
+本文件只覆盖本仓库 fork 的上游 dsh-purge（v1.7.26）代码。本 fork 新增的部分
+（lib/ios/**、bin/、scripts/、test/ios-*、以及本 fork 自己的文档）适用
+LICENSE-NONCOMMERCIAL.md：禁止商用、盈利与违法用途。两者冲突时，上游代码以本文件
+为准，新增部分以 LICENSE-NONCOMMERCIAL.md 为准。下方 MIT 正文必须在任何副本与再分发中
+完整保留。
+
+---
+
 MIT License
 
 Copyright (c) 2026 小杨

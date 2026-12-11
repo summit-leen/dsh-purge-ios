@@ -1,0 +1,110 @@
+name: "Bug 报告 / Bug report"
+description: "副本没铺好、补丁没落地、面板计数不对、check 退出码不符预期。Something broke: mirror, patches, panel counts, or check exit codes."
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先读 [`docs/self-heal.md`](../blob/main/docs/self-heal.md) 与 [`docs/ios-host.md`](../blob/main/docs/ios-host.md)。
+        只读宿主上的问题，七项现场信息填全，基本上一轮就能定位。
+        Read the two docs above first. On a read-only host, filling in all seven fields usually gets this diagnosed in one round.
+  - type: input
+    id: dsh-version
+    attributes:
+      label: "DSH 版本与宿主 / DSH version and host"
+      description: "例：0.2.2-rc.4，iOS app；或 0.2.x，桌面端。e.g. 0.2.2-rc.4 on the iOS app."
+      placeholder: "0.2.2-rc.4 / iOS app"
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: "本包版本 / Package version"
+      description: "`npx dsh-purge-ios status` 里的版本，或 tgz 文件名。From `status`, or the tgz filename."
+      placeholder: "1.7.26-ios.2"
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: "profile 名 / Profile"
+      description: "web / desktop / 其他。Which profile the plugin runs in."
+      placeholder: "web"
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: "status 输出 / `status` output"
+      description: "粘贴 `npx dsh-purge-ios status` 全文。Paste the full output."
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: check-code
+    attributes:
+      label: "check 退出码 / `check` exit code"
+      description: "0 完成 / 1 待同步 / 2 找不到 / 3 异常 / 4 闸门一 / 5 闸门二"
+      options:
+        - "0"
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+    validations:
+      required: true
+  - type: textarea
+    id: state
+    attributes:
+      label: "state.json 关键字段 / state.json fields"
+      description: "`$DSH_HOME/dsh-purge-ios/state.json` 里的 phase / complete / engineFingerprint / packages.missing（把路径和用户名抹掉）。Redact paths and usernames."
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: sentinel
+    attributes:
+      label: "就绪哨兵是否存在 / Ready sentinel present?"
+      description: "副本根目录是否含 `.ios-shadow-ready`。Is `.ios-shadow-ready` present in the mirror root?"
+      options:
+        - 存在 / present
+        - 不存在 / missing
+        - 不确定 / unknown
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "复现步骤 / Reproduction steps"
+      description: "从哪一步开始不对；有没有删过包、改过指纹、升级过 app。Where it starts going wrong; any deleted packages, tampered fingerprint, or app upgrade."
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "期望 vs 实际 / Expected vs actual"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "日志 / Logs"
+      description: "相关日志片段，注意抹掉个人信息。Relevant log excerpts, redacted."
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: "提交前确认 / Before submitting"
+      options:
+        - label: 已升级到最新版本 / On the latest version
+          required: true
+        - label: 已搜索现有 Issue，没有重复 / Searched existing issues
+          required: true
+        - label: 内容不含 token、账号、设备标识等敏感信息 / No tokens, accounts, or device identifiers included
+          required: true

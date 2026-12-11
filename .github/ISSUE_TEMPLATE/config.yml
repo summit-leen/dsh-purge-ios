@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞（私密上报）/ Security vulnerability (private)
+    url: https://github.com/summit-leen/dsh-purge-ios/security/advisories/new
+    about: "不要开公开 Issue。Please do not open a public issue."
+  - name: iOS 宿主机制说明 / How the read-only host layer works
+    url: https://github.com/summit-leen/dsh-purge-ios/blob/main/docs/ios-host.md
+    about: "副本、闸门、一次重启才生效的原因。/ Mirror, gates, and why one restart is required."
+  - name: 自愈规则 / Self-heal rules
+    url: https://github.com/summit-leen/dsh-purge-ios/blob/main/docs/self-heal.md
+    about: "副本什么时候算可用，坏了怎么修。/ When the mirror counts as usable, and how it repairs itself."
