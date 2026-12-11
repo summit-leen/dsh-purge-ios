@@ -1,23 +1,67 @@
-# 复制到 .github/workflows/ios-ci.yml 即启用（本仓库暂未启用：
-# 提交 workflow 文件需要带 workflow scope 的 token）。
+# 启用方式 / How to enable:
+#   复制到 .github/workflows/ios-ci.yml 即可。本仓库暂未启用，因为提交 workflow 文件
+#   需要带 `workflow` scope 的 token（仓库 token 只有 repo 权限）。
+#   也可以在 GitHub 网页上直接新建该文件粘贴内容。
+#   Copy to .github/workflows/ios-ci.yml. Not enabled here yet: committing workflow
+#   files requires a token with `workflow` scope. The web UI works too.
 name: ios-ci
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    name: 闸门 / gates
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 安装依赖
+          cache: npm
+      - name: 安装依赖 / install
         run: |
           npm install --ignore-scripts --no-audit --no-fund
           npm install --ignore-scripts --no-audit --no-fund --prefix packages/purge-panel
-      - name: 全部闸门
+      - name: 钩子 + 测试 + 面板 bundle + 打包清单 / full ci
         run: node scripts/ci.mjs
+
+  pack:
+    name: 打包产物 / tarball
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: 安装依赖 / install
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-audit --no-fund --prefix packages/purge-panel
+      - name: 构建面板并打包 / build panel and pack
+        run: |
+          npm run build:client
+          npm pack
+          sha256sum ./*.tgz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-purge-ios-tgz
+          path: |
+            *.tgz
+            SHA256SUMS.txt
+          if-no-files-found: error
