@@ -18,7 +18,7 @@ DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本�
 
 ---
 
-## 为什么需要这个包
+## 作用
 
 iOS app 里的引擎依赖树 `/opt/dsh/nodejs-project/node_modules` 是**只读** 的（写入返回 `EPERM`）。上游插件的「应用」按钮会先写 `<file>.dshpurge.bak` 备份，于是在备份阶段就整体失败：
 
