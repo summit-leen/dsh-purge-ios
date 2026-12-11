@@ -5,7 +5,7 @@
 装这一个包就够了：它在首次加载时把引擎依赖整 scope 镜像到 profile，再把补丁打在这份可写副本上。`/opt` 里的原件零字节改动，回滚只删副本。
 
 ```
-DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.1
+DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.2
 ```
 
 ---
@@ -24,10 +24,12 @@ Error: Host backup failed (65 files); patch writes cancelled.
 
 ## 安装
 
+先确认没有装社区版：本包与 `dsh-purge-community` 是**同一个上游的不同打包**，两个同时装会各插一行、各打一遍补丁。如已安装社区版，先在插件面板卸载，再装本包。
+
 用 DSH 的插件安装入口装本地 tgz（`package.json` 里 `dsh.install.preferred` 仍是 `tarball`）：
 
 ```
-npm pack          # 产出 dsh-purge-ios-1.7.26-ios.1.tgz
+npm pack          # 产出 dsh-purge-ios-1.7.26-ios.2.tgz
 ```
 
 然后在宿主里用与社区版相同的方式安装这个 tgz。装完**必须完全退出宿主再打开**（见下面的时序）。
@@ -49,9 +51,12 @@ prompt section "deployment:persona-prefix" is already registered
 | 首次启动 | 插件已加载（引擎还在读 `/opt`）→ 延迟 3 秒自动铺 339 个包 + 落地补丁 → 本次会话**不生效** |
 | 重启宿主 | 引擎解析命中 profile 副本 → 补丁生效，面板显示 `58/58`、`pending 0` |
 | app / 引擎升级 | 启动时引擎指纹与 state 不符 → 自动回滚后重铺 → 再重启一次 |
+| 副本被删 / 少包 / 拷到一半 | 启动时检测到 `state` 不完整或就绪哨兵缺失 → 自动重铺（只补缺的包）→ 再重启一次 |
 | 卸载 / 回滚 | 删副本，引擎回读 `/opt`，宿主必定能启动 |
 
-`state.json`（`$DSH_HOME/dsh-purge-ios/state.json`）里的 `complete: true` 是热路径唯一凭据：只有整 scope 铺完、两道闸门都过才会写，半截副本永远不会被当成宿主根。
+`state.json`（`$DSH_HOME/dsh-purge-ios/state.json`）里的 `complete: true` **加上**副本根目录的就绪哨兵 `.ios-shadow-ready` 才是热路径凭据：只有整 scope 铺完、两道闸门都过才会写；半截副本、被手工删过包的副本、以及引擎升级前的旧副本（指纹不符）都不会被当成宿主根。
+
+热路径每次启动只做三次便宜的判断：读 state、看哨兵在不在、比对引擎指纹。任何一条不满足就回落到 `/opt`，同时后台触发重铺。
 
 ---
 
@@ -59,7 +64,7 @@ prompt section "deployment:persona-prefix" is already registered
 
 ```
 npx dsh-purge-ios status      # 只读：插件版本 / profile / 引擎 / 包体 N/N / 补丁计数
-npx dsh-purge-ios check       # 自检，0 = 已就绪（含引擎指纹比对）
+npx dsh-purge-ios check       # 自检，0 = 已就绪（含就绪哨兵与引擎指纹）
 npx dsh-purge-ios sync        # 手动铺 + 打（面板卡住时用）
 npx dsh-purge-ios rollback    # 删副本，回到安全态
 npx dsh-purge-ios doctor --json
@@ -70,7 +75,7 @@ npx dsh-purge-ios doctor --json
 | 码 | 含义 |
 |---|---|
 | 0 | 完成 / 无需改动（引擎可写时不铺副本） |
-| 1 | 待同步（`check`） |
+| 1 | 待同步（`check`，含缺包 / 缺哨兵 / 指纹过期） |
 | 2 | 找不到 profile / 引擎 / 目标包 |
 | 3 | 运行期异常 |
 | 4 | 闸门一：依赖版本与引擎不一致，**一个补丁都没写** |
@@ -101,11 +106,14 @@ npx dsh-purge-ios doctor --json
 
 ```
 lib/ios/detect.mjs    引擎 / profile / 可写性探针 / 引擎指纹（只读）
-lib/ios/state.mjs     state.json 与同步锁
-lib/ios/hotpath.mjs   core 热路径：complete 才返回副本（5 秒缓存）
+lib/ios/state.mjs     state.json、就绪哨兵与同步锁
+lib/ios/hotpath.mjs   core 热路径：state + 哨兵 + 指纹都过才返回副本（5 秒缓存）
 lib/ios/shadow.mjs    整 scope 铺平 + 依赖闭包 + 两道闸门 + 落地 + 回滚
-lib/ios/lifecycle.mjs 启动时判断要不要铺 / 是否过期重建
+lib/ios/lifecycle.mjs 启动时判断要不要铺 / 补缺包 / 过期重建
 bin/dsh-purge-ios.mjs CLI
+docs/self-heal.md     自愈矩阵与自测方法
+docs/release-ios2-fix.md  本版本的发布方式与验证清单
+CHANGELOG.md          变更日志
 ```
 
 与上游的两处源码差异，仅此而已：
