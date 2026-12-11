@@ -14,7 +14,7 @@
 DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.2
 ```
 
-许可：上游 MIT + iOS 新增部分非商用，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（[English](#许可与署名)）
+许可：上游 MIT + iOS 新增部分非商用，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准）
 
 ---
 
@@ -185,7 +185,7 @@ GitHub Actions 配置放在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)，复�
 | 范围 | 授权 |
 |---|---|
 | 上游 1.7.26 原样代码（面板、补丁表、`core.js` / `index.js` 原始实现） | MIT，见 [`LICENSE`](./LICENSE) |
-| 本 fork 新增部分（`lib/ios/**`、`bin/`、`scripts/`、`test/ios-*`、本文档） | MIT + 附加条款，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md) |
+| 本 fork 新增部分（`lib/ios/**`、`bin/`、`scripts/`、`test/ios-*`、本文档） | MIT + 附加条款，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准） |
 
 新增部分**禁止任何商用与盈利**：不得出售、付费分发、用于营利产品、提供付费托管/SaaS、打包进商业软件或靠广告订阅获利；商用需取得书面许可。
 **禁止任何违法用途**：不得用于未授权访问或修改他人设备与数据、绕过授权校验、侵犯知识产权与隐私，或你所在地法律禁止的行为。
