@@ -24,23 +24,49 @@ const log = (s = "") => {
   if (!json) process.stdout.write(s + "\n");
 };
 
+// 终端里一屏看完、能直接截图发群的状态块。列宽按显示宽度算，中文算两格。
+function width(str) {
+  let w = 0;
+  for (const ch of String(str)) {
+    const c = ch.codePointAt(0);
+    w += (c >= 0x1100 && (c <= 0x115f || (c >= 0x2e80 && c <= 0xa4cf) || (c >= 0xac00 && c <= 0xd7a3) ||
+      (c >= 0xf900 && c <= 0xfaff) || (c >= 0xfe30 && c <= 0xfe6f) || (c >= 0xff00 && c <= 0xff60) ||
+      (c >= 0xffe0 && c <= 0xffe6))) ? 2 : 1;
+  }
+  return w;
+}
+const pad = (s, n) => s + " ".repeat(Math.max(0, n - width(s)));
+
 function printStatus(st) {
   const s = st.state;
-  log(`插件      ${st.plugin} ${st.version}`);
-  log(`profile   ${st.profile || "(未找到)"}`);
-  log(`引擎      ${st.engine || "(未找到)"}${st.readOnly ? " · 只读" : " · 可写"}`);
-  log(`副本      ${st.shadowAiBase}${st.canShadow ? "" : "（本机不需要）"}`);
-  log(`包体      ${st.packages.inShadow}/${st.packages.total}${st.packages.missing ? `，缺 ${st.packages.missing}` : ""}`);
-  if (!s) {
-    log("state     无（还没铺）");
-  } else {
-    log(`state     complete=${s.complete}  preparedAt=${s.preparedAt}`);
-    log(`补丁      ${s.patches?.ok ?? "?"}/${s.patches?.total ?? "?"}${s.patches?.pending ? `，待应用 ${s.patches.pending}` : ""}`);
-    const stale = s.engineFingerprint && s.engineFingerprint !== st.engineFingerprintNow;
-    log(`引擎指纹  ${st.engineFingerprintNow}${stale ? `（state 是 ${s.engineFingerprint}，已过期）` : "（一致）"}`);
-  }
   const d = describeShadow(home);
-  log(`热路径    ${d.ready ? "命中副本" : `未启用${d.notReadyReason ? `（${d.notReadyReason}）` : ""}`}`);
+  const ready = Boolean(d.ready && s && s.complete);
+  const head = [st.plugin + " " + st.version, st.profile ? "profile " + st.profile : "profile 未找到",
+    st.engine ? (st.readOnly ? "引擎只读" : "引擎可写") : "引擎未找到"];
+  log(head.join("  |  "));
+  log("");
+  if (!s) {
+    log("  " + pad("副本", 8) + (st.engine ? `${st.packages.inShadow}/${st.packages.total}  未铺` : "引擎未找到"));
+    log("  " + pad("补丁", 8) + "未落地");
+    log("  " + pad("热路径", 8) + "未启用（no-state）");
+    log("");
+    log("  → 跑 npx dsh-purge-ios sync，再完全退出宿主重开一次");
+    return;
+  }
+  const pk = `${st.packages.inShadow}/${st.packages.total}${st.packages.missing ? `  缺 ${st.packages.missing}` : ""}`;
+  log("  " + pad("副本", 8) + pad(pk, 12) + (ready ? "就绪" : `未就绪（${d.notReadyReason || "state 不完整"}）`));
+  const p = s.patches || {};
+  log("  " + pad("补丁", 8) + `${p.total ?? "?"} 条 · 待应用 ${p.pending ?? "?"} · 无目标 ${p.none ?? "?"}`);
+  log("  " + pad("热路径", 8) + (d.ready ? "命中副本" : "未启用" + (d.notReadyReason ? `（${d.notReadyReason}）` : "")) +
+    (s.engineFingerprint ? ` · 指纹 ${s.engineFingerprint}` : ""));
+  log("");
+  const at = String(s.preparedAt || "").replace(/:\d{2}\.\d+Z$/, "Z").replace(/(T\d{2}:\d{2})Z$/, "$1Z");
+  log("  " + pad("state", 8) + `complete=${s.complete}` + (at ? ` · ${at}` : ""));
+  if (s.engineFingerprint && s.engineFingerprint !== st.engineFingerprintNow)
+    log("  " + pad("提示", 8) + `引擎指纹已变（state ${s.engineFingerprint} → 当前 ${st.engineFingerprintNow}），下次启动自动重建`);
+  if (st.engine) log("  " + pad("引擎", 8) + st.engine + (st.readOnly ? "（只读）" : ""));
+  log("  " + pad("副本", 8) + st.shadowAiBase + (st.canShadow ? "" : "（本机不需要副本）"));
+  if (!ready) log("\n  → npx dsh-purge-ios sync 重铺，然后完全退出宿主再打开");
 }
 
 async function main() {

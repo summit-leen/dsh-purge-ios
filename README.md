@@ -6,13 +6,23 @@
 ![license](https://img.shields.io/badge/license-MIT%20%2B%20non--commercial-lightgrey)
 ![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 
-**把 dsh-purge 社区版和「只读宿主可写副本」合成一个包，专供 iOS 客户端使用。**
+**iOS 上给 DSH 打补丁卡在 `Host backup failed`？装这一个包就好。**
 
-装这一个包就够了：它在首次加载时把引擎依赖整 scope 镜像到 profile，再把补丁打在这份可写副本上。`/opt` 里的原件零字节改动，回滚只删副本。
+iOS app 里的引擎依赖树是只读的，上游插件的「应用」按钮在写备份那一步就整体失败，面板永远停在 `x/y applied`：
 
 ```
-DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.2
+Error: Host backup failed (65 files); patch writes cancelled.
 ```
+
+本包先把整个依赖 scope 镜像到 profile，再把补丁打在这份可写副本上：`/opt` 原件零字节改动，回滚只删副本，**装完完全退出宿主再打开一次**即生效。
+
+![iOS 宿主上的 Purge 面板：磁盘写入 58/58、待应用 0](./docs/assets/purge-panel.jpg)
+
+_DSH 0.2.2-rc.4 · 插件 1.7.26 · 磁盘写入 58/58 · 待应用 0 · 未启用 2 · 本端不适用 14_
+
+装法：`npm pack` 出 tgz → 用 DSH 的插件安装入口装它 → 完全退出宿主再打开。已装 `dsh-purge-community` 的请先卸载，两者不能共存。
+
+`DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.7.26 · 本包 1.7.26-ios.2`
 
 许可：上游 MIT + iOS 新增部分非商用，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准）
 
@@ -98,10 +108,6 @@ npx dsh-purge-ios doctor --json
 - 状态页顶部会多一项 **`iOS 副本 339/339`**：只读宿主上才出现，鼠标悬停说明整套机制。
   iOS app 内不渲染插件面板，但**同一宿主的网页端会渲染**：在手机浏览器打开 `http://127.0.0.1:3080`（端口以 `PORT` 为准）即可看到，读的是同一份副本、同一份计数。
   刚铺完显示 **`· 待重启生效`**，重启后变正常；app 升级后显示 **`· 需重建`**，下次启动自动重建。
-
-![iOS 宿主上的 Purge 面板：磁盘写入 58/58、待应用 0](./docs/assets/purge-panel.jpg)
-
-_DSH 0.2.2-rc.4 · 插件 1.7.26 · 磁盘写入 58/58 · 待应用 0 · 未启用 2 · 本端不适用 14_
 - 卸载走的是插件原本的卸载入口：副本模式下不再逐条还原补丁（整份镜像马上要删），
   卸载末尾直接把镜像和 state 一起删掉，引擎回读 `/opt`。删除失败才退回逐条还原。
 

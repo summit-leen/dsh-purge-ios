@@ -1,0 +1,16 @@
+# GitHub 自动生成 release notes 时的分类规则 / Categories for auto-generated release notes
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: 修复 / Fixes
+      labels: [fix, bug]
+    - title: 新增 / Features
+      labels: [feat, enhancement]
+    - title: 跟版 / Upstream sync
+      labels: [sync, upstream]
+    - title: 文档与 CI / Docs and CI
+      labels: [docs, ci]
+    - title: 其他 / Other changes
+      labels: ["*"]

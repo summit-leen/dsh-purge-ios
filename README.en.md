@@ -6,13 +6,23 @@
 ![license](https://img.shields.io/badge/license-MIT%20%2B%20non--commercial-lightgrey)
 ![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 
-**The dsh-purge community build and the writable-host layer, packaged as a single plugin for iOS.**
+**Patching DSH on iOS and stuck at `Host backup failed`? This one package fixes it.**
 
-One package is all you install. On first load it mirrors the entire engine dependency scope into the profile and applies patches to that writable copy. Not a byte changes under `/opt`, and rolling back means deleting the copy.
+Inside the iOS app the engine dependency tree is read-only, so the upstream plugin's Apply button fails wholesale while writing its backups, and the panel stays at `x/y applied` forever:
 
 ```
-DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.7.26 · this package 1.7.26-ios.2
+Error: Host backup failed (65 files); patch writes cancelled.
 ```
+
+This package mirrors the whole dependency scope into the profile first, then patches that writable copy: not a byte changes under `/opt`, rolling back just deletes the copy, and it takes effect after **one full quit-and-reopen of the host**.
+
+![The Purge panel on an iOS host: 58/58 writes, 0 pending](./docs/assets/purge-panel.jpg)
+
+_DSH 0.2.2-rc.4 · plugin 1.7.26 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable_
+
+Install: `npm pack` → install the tgz through DSH's plugin entry → fully quit and reopen the host. Uninstall `dsh-purge-community` first if present; the two cannot coexist.
+
+`DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.7.26 · this package 1.7.26-ios.2`
 
 License: MIT upstream + non-commercial for the iOS additions, see [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md).
 
@@ -98,10 +108,6 @@ Exit codes match the old scripts:
 - The status strip gains an **`iOS 副本 339/339`** item (the panel UI is Chinese-only), only on a read-only host, with a tooltip explaining the mechanism.
   The iOS app itself does not render plugin panel code, but **the web front end of the same host does**: open `http://127.0.0.1:3080` in the phone's browser (port follows `PORT`). It reads the same mirror and the same counts.
   Right after mirroring it reads **`· 待重启生效`**; after a restart it is normal; after an app upgrade it reads **`· 需重建`** and the next boot rebuilds automatically.
-
-![The Purge panel on an iOS host: 58/58 writes, 0 pending](./docs/assets/purge-panel.jpg)
-
-_DSH 0.2.2-rc.4 · plugin 1.7.26 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable_
 - Uninstall goes through the plugin's own uninstall entry. In copy mode it skips reverting patches one by one (the whole mirror is about to be deleted) and removes the mirror plus state at the end, so the engine reads `/opt` again. It only falls back to `revertAll` if deletion fails.
 
 ---
