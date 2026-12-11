@@ -96,6 +96,7 @@ Exit codes match the old scripts:
 ## Panel and uninstall
 
 - The status strip gains an **`iOS 副本 339/339`** item (the panel UI is Chinese-only), only on a read-only host, with a tooltip explaining the mechanism.
+  The iOS app itself does not render plugin panel code, but **the web front end of the same host does**: open `http://127.0.0.1:3080` in the phone's browser (port follows `PORT`). It reads the same mirror and the same counts.
   Right after mirroring it reads **`· 待重启生效`**; after a restart it is normal; after an app upgrade it reads **`· 需重建`** and the next boot rebuilds automatically.
 
 ![The Purge panel on an iOS host: 58/58 writes, 0 pending](./docs/assets/purge-panel.jpg)
