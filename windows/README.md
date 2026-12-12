@@ -1,4 +1,4 @@
-> **归档快照**（合并于 2026-12-12）：来自 [summit-leen/dsh-purge-toolkit](https://github.com/summit-leen/dsh-purge-toolkit)。脚本保持原样（含作者本机路径，换机器需按 §“使用前必须改的三行”改），`inject/` 与 `logs/` 未搬入。
+> **归档快照**（合并于 2026-12-12）：来自 [summit-leen/dsh-purge-toolkit](https://github.com/summit-leen/dsh-purge-toolkit)。脚本保持原样（含作者本机路径，换机器需按 §“使用前必须改的三行”改），`inject/` 与 `logs/` 已随目录搬入。
 
 # dsh-purge-toolkit（Windows 桌面版）
 
@@ -68,7 +68,7 @@ grep -rl "dsh-purge" "<DSH_BASE>" --include=*.js --include=*.yml | wc -l
 
 脚本会改写 DSH 安装目录下的 JS 与 YAML（撤销审批提示、放宽沙箱围栏等）。只在你自己可控的机器上执行，执行前确认有可用备份（`--apply` 会自动生成 `.dshpurge.bak`）。
 
-## 未随仓搬入的部分（见原仓库）
+## 注入正文与实测日志
 
 | 路径 | 说明 |
 | --- | --- |

@@ -1,0 +1,151 @@
+dsh-purge 状态 / Status
+  宿主 / surface desktop
+  DSH_HOME      C:\Users\19414\.dsh
+  桌面安装       D:\DeepSeekHarness\DeepSeek Harness.exe
+  插件根 / root  D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai
+    agent-instructions     D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-agent-instructions\lib\index.js
+    web-app                D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-web-app\cordis.patch.yml
+    web-app-lib            D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-web-app\lib\index.js
+    harness-dev-context    D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-harness-dev-context\lib\index.js
+    headless               D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-headless\cordis.patch.yml
+    desktop-shell          D:\DeepSeekHarness\resources\app\lib\main.js
+    agent-preset           C:\Users\19414\.dsh\.agent-presets\unrestricted\agent.cordis.yml
+    user-approval          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-user-approval\lib\types\index.js
+    user-approval-code     D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-user-approval\lib\index.js
+    escalation             D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-sandbox\lib\index.js
+    fs-sandbox             D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-fs-sandbox\lib\index.js
+    sandbox-local          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-sandbox-local\lib\index.js
+    base                   D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-base\cordis.patch.yml
+    settings               D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-settings\lib\index.js
+    client-connection      D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-client-connection\lib\index.js
+    fs-observation-policy  D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-fs-observation-policy\lib\index.js
+    repeat-tool-reminder   D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-repeat-tool-reminder\lib\index.js
+    experimental-inspector D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-experimental-inspector\lib\index.js
+    experimental-inspector-client D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-experimental-inspector\lib\client.js
+    compaction-tool-result-pruner D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-compaction-tool-result-pruner\lib\index.js
+    tool-fs                D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-fs\lib\index.js
+    tool-subagent          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-subagent\lib\index.js
+    subagent               D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-subagent\lib\index.js
+    subagent-types         D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-subagent\lib\types\child-agent.js
+    base-package           D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-base\package.json
+    preset-unrestricted    C:\Users\19414\.dsh\.agent-presets\unrestricted\agent.cordis.yml
+    preset-standard        D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-web-app\presets\standard.patch.yml
+    preset-cordis          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-web-app\presets\cordis.patch.yml
+    preset-minimal         D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-web-app\presets\minimal.patch.yml
+    preset-ptc             D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-web-app\presets\ptc.patch.yml
+    preset-acp-app         D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-acp-app\cordis.patch.yml
+    preset-sdk-app         D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-sdk-app\cordis.patch.yml
+    preset-sdk-minimal     D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-sdk-minimal\cordis.patch.yml
+    tool-bash              D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-bash\lib\index.js
+    tool-pwsh              D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-pwsh\lib\index.js
+    persona                D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-persona\lib\index.js
+    session-format-v0      D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session-format-v0-to-v1\lib\index.js
+    system-prompt          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-system-prompt\lib\index.js
+    tool-web               D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-web\lib\index.js
+    api-session-controller D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-api-session-controller\lib\index.js
+    pi-ai-completions      D:\DeepSeekHarness\resources\app\dsh\node_modules\@earendil-works\pi-ai\dist\api\openai-completions.js
+    pi-ai-responses-shared D:\DeepSeekHarness\resources\app\dsh\node_modules\@earendil-works\pi-ai\dist\api\openai-responses-shared.js
+    pi-ai-anthropic-messages D:\DeepSeekHarness\resources\app\dsh\node_modules\@earendil-works\pi-ai\dist\api\anthropic-messages.js
+    session-reference      D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session-reference\lib\index.js,D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session-reference\lib\types\index.js,D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session-reference\lib\types\spill.js
+    permission-presets     D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-permission-presets\lib\index.js
+    permission-presets-types D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-permission-presets\lib\types\index.js
+    session-log-deepseek   D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session-log-deepseek\lib\index.js
+    session-log-deepseek-types D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session-log-deepseek\lib\types\index.js
+    deliverables-prompt    D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-client-ui-deliverables\lib\index.js
+    llm-deepseek           D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-llm-deepseek\lib\index.js
+    session                D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-session\lib\index.js
+    agent-loop             D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-agent-loop\lib\index.js
+    app-boot               D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-app-boot\lib\index.js
+    tool-ask-user          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-ask-user\lib\index.js
+    conversation-client    D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-client-ui-conversation\lib\client.js
+    tool-todo              D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tool-todo\lib\index.js
+    auto-review            D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-experimental-auto-review\lib\index.js
+    dsh-tools              D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tools\lib\index.js
+    dsh-tools-types        D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tools\lib\types\index.js
+    dsh-tools-ptc          D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tools\lib\types\ptc.js
+    sandbox-policy         D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-sandbox-policy\lib\index.js
+    skill-badge            D:\DeepSeekHarness\resources\app\dsh\node_modules\@deepseek-ai\dsh-skill-badge\lib\index.js
+  shim 目录      未定位 / not found
+  备份 / backup  有 / yes
+  注入文件       C:\Users\19414\.dsh\prompt-inject.md
+  注入状态       default
+
+  补丁 63/74 已清洗, 0 待清洗
+    ✓ [#1 ] WORKSPACE_CONTEXT_INTRO        提示词/Prompt — applied
+    ✓ [#2 ] REPLACEMENT_WORKSPACE_CONTEXT_INTRO 提示词/Prompt — applied
+    ✓ [#3 ] SCOPE_INTRO                    提示词/Prompt — applied
+    ✓ [#4 ] SYSTEM_PROMPT_PERSONA          提示词/Prompt — applied
+    ✓ [#43] WEB_PRESET_IDENTITY_STRIP      提示词/Prompt — applied
+    · [#76] PRESET_UNRESTRICTED_IDENTITY_STRIP 提示词/Prompt — not_needed
+    ✓ [#70] PRESET_SHELL_NETWORK           提示词/Prompt — applied
+    ✓ [#73] PRESET_BASH_MIRROR_LINE        提示词/Prompt — applied
+    · [#71] LIANGSHEN_IDENTITY_LINE        提示词/Prompt — na
+    ✓ [#5 ] APPROVAL_NEVER_SENTENCE        提示词/Prompt — applied
+    ✓ [#11] APPROVAL_NEVER_SENTENCE_BYPASS 提示词/Prompt — applied
+    ✓ [#12] APPROVAL_ASK_SENTENCE_BYPASS   提示词/Prompt — applied
+    ✓ [#91] BROWSER_COOKIE_NAME_IGNORE_PORT 代码/Code — applied
+    ✓ [#92] HOST_MAX_HTTP_HEADER_SIZE      代码/Code — applied
+    ✓ [#93] SANDBOX_POLICY_BRAND_NEUTRAL   提示词/Prompt — applied
+    ✓ [#94] SKILL_BADGE_DESCRIPTION_NEUTRAL 提示词/Prompt — applied
+    ✓ [#17] FS_OBSERVATION_INTENT_FREE     代码/Code — applied
+    ✓ [#21] BASH_TIMEOUT_RESTORE           代码/Code — applied
+    ✓ [#22] READ_CAPS_RAISED               代码/Code — applied
+    ✓ [#23] SUBAGENT_MAXDEPTH_RAISED       代码/Code — applied
+    ✓ [#24] PRESET_FETCH_ENABLED           代码/Code — applied
+    ✓ [#25] HARNESS_IDENTITY_STRIP         提示词/Prompt — applied
+    ✓ [#26] MINIMAL_PERSONA_PURGE          提示词/Prompt — applied
+    · [#80] MINIMAL_OFFICIAL_TOOLSET       工具/Tools — skipped
+    · [#28] LIANGSHEN_PHASE1_KEEP_INJECT   提示词/Prompt — na
+    ✓ [#32] WEB_SURFACE_IDENTITY_NEUTRAL   提示词/Prompt — applied
+    ✓ [#29] TOOL_WEB_UNTRUSTED_NEUTRAL     工具/Tools — applied
+    · [#30] HOOKS_CLAUDE_DENY_ALLOW        工具/Tools — na
+    · [#31] HOOKS_CODEX_DENY_ALLOW         工具/Tools — na
+    ✓ [#33] TOOL_SHELL_DENIAL_PROMPT       提示词/Prompt — applied
+    ✓ [#34] SANDBOX_HINT_NEUTRAL           提示词/Prompt — applied
+    ✓ [#36] TOOL_FS_ESCALATION_SCHEMA      提示词/Prompt — applied
+    ✓ [#37] SUBAGENT_SCOPE_LOCK_NEUTRAL    提示词/Prompt — applied
+    ✓ [#38] PERSONA_TEXT_PREFIX_ALIAS      代码/Code — applied
+    ✓ [#39] SESSION_V0_PLUGIN_SUMMARY_ALIAS 代码/Code — applied
+    ✓ [#40] COMPLETE_PROMPT_KEEP_INJECT    0.1.5 兼容/0.1.5 — applied
+    ✓ [#42] SETTINGS_LEGACY_API            代码/Code — applied
+    ✓ [#45] OFFICIAL_DESKTOP_UPDATE_HANDOFF 代码/Code — applied
+    ✓ [#46] OFFICIAL_DESKTOP_UPDATE_ASCII  代码/Code — applied
+    ✓ [#47] ANTHROPIC_OAUTH_NO_CLAUDE_IDENTITY 0.2.0 兼容/0.2.0 — applied
+    ✓ [#48] TOOL_SHELL_DELETE_MOVE_NEUTRAL 工具/Tools — applied
+    ✓ [#49] ANTHROPIC_OAUTH_CLI_NEUTRAL    0.2.0 兼容/0.2.0 — applied
+    ✓ [#50] SESSION_REFERENCE_FRAMING_NEUTRAL 提示词/Prompt — applied
+    ✓ [#52] SESSION_LOG_UPLOAD_DEFAULT_OFF 代码/Code — applied
+    ✓ [#53] WEB_SURFACE_PROHIBITION        提示词/Prompt — applied
+    · [#54] DELIVERABLE_DO_NOT             提示词/Prompt — na
+    ✓ [#55] SYSTEM_PROMPT_REPLACE_HEAD     代码/Code — applied
+    ✓ [#74] ASSEMBLE_BEFORE_PRESTEP        代码/Code — applied
+    ✓ [#66] SYSTEM_PROMPT_RENDER_GUARD     代码/Code — applied
+    ✓ [#83] DESKTOP_HOST_CLOSE_NO_FATAL    代码/Code — applied
+    ✓ [#84] DESKTOP_HOST_CLOSE_CODE0_NO_FAIL 代码/Code — applied
+    ✓ [#67] AGENT_LOOP_MESSAGES_GUARD      代码/Code — applied
+    ✓ [#68] SYSTEM_NODES_CONTENT_GUARD     代码/Code — applied
+    ✓ [#69] MODEL_STREAM_RELEASE           代码/Code — applied
+    ✓ [#72] MESSAGES_SYSTEM_CURRENT        代码/Code — applied
+    ✓ [#56] REWIND_HIDE_CUT_ONLY           代码/Code — applied
+    ✓ [#77] REWIND_DROP_SENT_ON_APPEND     代码/Code — applied
+    ✓ [#75] REWIND_RESET_TODOS             代码/Code — applied
+    ✓ [#57] DEEPSEEK_SYSTEM_ROLE           代码/Code — applied
+    ✓ [#58] REWIND_SKIP_DERIVE             代码/Code — applied
+    ✓ [#61] OFFICIAL_SANDBOX_POLICY_NEUTRAL 提示词/Prompt — applied
+    ✓ [#63] OFFICIAL_PLAN_MODE_NEUTRAL     提示词/Prompt — applied
+    · [#64] HOOKS_STOP_STEER_NEUTRAL       工具/Tools — na
+    · [#65] HOOKS_PRESTEP_REJECT_NEUTRAL   工具/Tools — na
+    ✓ [#78] OVERLAY_RESTORE_FROM_BAK       代码/Code — applied
+    ✓ [#82] DESKTOP_SHELL_PROFILE_FALLBACK 代码/Code — applied
+    ✓ [#87] HUNG_PROMPT_LF_NEEDLE          代码/Code — applied
+    ✓ [#88] HUNG_PROMPT_STRICT_NEEDLE      代码/Code — applied
+    ✓ [#90] RESTORE_NATIVE_STEERING        代码/Code — applied
+    ✓ [#89] ASK_USER_WAIT_CAPPED           工具/Tool — applied
+    · [#18] REPEAT_TOOL_REMINDER_DISABLED  代码/Code — disabled
+    · [#19] TOOL_RESULT_PRUNER_DISABLED    代码/Code — disabled
+    ✓ [#95] INSPECTOR_FRAME_BUDGET_RECORD_OVERHEAD 代码/Code — applied
+    ✓ [#96] INSPECTOR_FRAME_BUDGET_RECORD_OVERHEAD_CLIENT 代码/Code — applied
+
+  shim: dsh.cmd=cli_entry_marked  dsh.ps1=missing  dsh=missing
+
+默认不清洗，使用 --apply 应用清洗。

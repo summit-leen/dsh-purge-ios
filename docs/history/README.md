@@ -8,15 +8,16 @@
 | [1.7.24-upgrade.md](./1.7.24-upgrade.md) | [summit-leen/dsh-purge-ios-1.7.24-upgrade](https://github.com/summit-leen/dsh-purge-ios-1.7.24-upgrade) | 1.7.20 → 1.7.24 | 14 条权限补丁下线后的口径变化与 iOS 端体验对照 |
 | [../windows/README.md](../windows/README.md) | [summit-leen/dsh-purge-toolkit](https://github.com/summit-leen/dsh-purge-toolkit) | 桌面版 1.7.24 | Windows 一键破甲 / 回退 / 查状态的批处理包 |
 
-## 合并时没有搬过来的东西
+## 可执行文件与载荷在哪
 
-以下几个类别只能通过 git 传输（二进制、大文件、日志），已留在原仓库；原仓库归档后 raw 链接仍然可访问，正文里的地址不作替换：
+| 内容 | 位置 |
+|---|---|
+| 1.7.20 可写副本安装器：`envsync.sh`、`dist/*.b64.part*`、`tools/*.mjs`、`docs/rescue.md`、`docs/methodology.md`、面板截图 | [`legacy/writable-host/`](../legacy/writable-host/README.md) —— 原仓库整树搬入，含英文 README 与给智能体的 `AGENTS.md` |
+| Windows 桌面版注入正文（4 份 `prompt-inject.md*`） | [`../windows/inject/`](../windows/inject/) |
+| Windows 桌面版实测输出（`status-patched.txt` / `last-status.txt`） | [`../windows/logs/`](../windows/logs/) |
+| 1.7.24 升级用的注入器与重建脚本 | 仍在归档仓 [dsh-purge-ios-1.7.24-upgrade](https://github.com/summit-leen/dsh-purge-ios-1.7.24-upgrade)（`scripts/inject-redirect.mjs`、`scripts/rebuild.sh`） |
 
-- `dsh-purge-ios-writable-host`：`dist/envsync.b64.part1|part2`（分片 payload）、`tools/*.mjs`（`patch-report` / `unpack-payload` / `build-payload`）、`envsync.sh`、`docs/assets/purge-panel.jpg`
-- `dsh-purge-ios-1.7.24-upgrade`：`scripts/inject-redirect.mjs`、`scripts/rebuild.sh`
-- `dsh-purge-toolkit`：`inject/prompt-inject.md` 等四份注入正文、`logs/*.txt` 实测输出
-
-要连历史提交一起搬进本仓，用 `git subtree add --prefix=legacy/<name> <url> main`；不要用「复制文件」的方式重建，否则 `git log` 会断。
+`legacy/writable-host/` 是整树搬入，脚本可直接跑；`envsync.sh` 默认从 raw 地址取分片，本仓内那份 `dist/` 用于断网或自建镜像。
 
 ## 与现行安装路径的关系
 
