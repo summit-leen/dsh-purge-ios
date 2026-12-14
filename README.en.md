@@ -200,7 +200,7 @@ This fork started from an upstream snapshot, so it has no upstream history and d
 
 `test/ios-anchors.test.mjs` pins the hooks, the package identity, and the `cordis.patch.yml` self-references, so the test suite tells you right away if a sync dropped something.
 
-The GitHub Actions workflow lives in [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml); copy it to `.github/workflows/` to enable it. (It is not enabled in this repo yet: committing workflow files needs a token with `workflow` scope.)
+GitHub Actions is enabled: `.github/workflows/ios-ci.yml` runs two jobs — `test` (hooks + full suite + panel bundle + pack manifest) and `pack` (build the panel, `npm pack`, upload the tgz with `SHA256SUMS.txt`). The same template is kept in [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml).
 
 ---
 

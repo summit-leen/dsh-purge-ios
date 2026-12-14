@@ -187,8 +187,7 @@ fork 没有上游提交历史，跟版不用 `git merge`，而是「覆盖上游
 
 `test/ios-anchors.test.mjs` 把这些钩子、包身份、`cordis.patch.yml` 自引用都钉死了，跟版后跑测试就知道有没有漏。
 
-GitHub Actions 配置放在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)，复制到 `.github/workflows/` 即启用
-（当前仓库未启用：提交 workflow 文件需要带 `workflow` scope 的 token）。
+GitHub Actions 已启用：`.github/workflows/ios-ci.yml` 两个作业——`test`（钩子 + 全量测试 + 面板 bundle + 打包清单）和 `pack`（构建面板、`npm pack`、上传 tgz 与 `SHA256SUMS.txt`）。模板同源保留在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)。
 
 ---
 

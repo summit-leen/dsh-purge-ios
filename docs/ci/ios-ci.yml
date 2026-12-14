@@ -1,9 +1,6 @@
-# 启用方式 / How to enable:
-#   复制到 .github/workflows/ios-ci.yml 即可。本仓库暂未启用，因为提交 workflow 文件
-#   需要带 `workflow` scope 的 token（仓库 token 只有 repo 权限）。
-#   也可以在 GitHub 网页上直接新建该文件粘贴内容。
-#   Copy to .github/workflows/ios-ci.yml. Not enabled here yet: committing workflow
-#   files requires a token with `workflow` scope. The web UI works too.
+# 本文件是 .github/workflows/ios-ci.yml 的同源模板：除本段注释外与仓库里的那份逐字一致。
+# 改 CI 时同步改这两份，避免"仓库里跑的和文档里写的不一样"。
+# Mirror of .github/workflows/ios-ci.yml; identical apart from this header. Keep both in sync.
 name: ios-ci
 
 on:
