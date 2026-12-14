@@ -59,7 +59,7 @@
     "build:market": "node scripts/build-market.mjs",
     "test:maintenance:electron": "node scripts/check-maintenance-runtime.mjs",
     "test:next-host": "node --test test/resolve-instance-target.test.mjs test/owner-review-fixes.test.mjs test/http-handlers-target.test.mjs test/windows-lock.test.mjs",
-    "test:ios": "node --test test/ios-shadow.test.mjs test/ios-anchors.test.mjs",
+    "test:ios": "node --test test/ios-shadow.test.mjs test/ios-anchors.test.mjs test/ios-boost.test.mjs",
     "ci": "node scripts/ci.mjs",
     "sync:upstream": "node scripts/sync-upstream.mjs"
   },

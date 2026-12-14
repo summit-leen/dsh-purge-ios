@@ -125,6 +125,23 @@ npx dsh-purge-ios doctor --json
 2. **不写 `/opt`**。只读树只读，写只会得到 `EPERM`。
 3. **同进程不 import 副本**。冒烟一律起子进程；子进程不可用的沙箱里降级为静态检查，并在 state 里记 `degraded`，不假装通过。
 
+## 重试层：采样与模型
+
+补丁打上了，模型还是拒——这是另一条赛道，跟补丁无关。本包在 `llm/stream` 上挂了一层，和上游的四条臂（nudge / fiction / seed / decompose）串起来：
+
+- **第 0 次**：原样发，不动采样。
+- **第 1 次起**：每轮改采样。默认 `conservative`（逐轮降温），因为拒答本身就是模型最"顺"的那条输出，升温只会让它漂成"先说一堆再推掉"；想复现升温设 `samplingProfile: "escalate"`。
+- **温度钳在 0.4–0.82**：低于 0.4 空响应率陡增，高于 0.82 也开始空。首轮永远用配置值本身，不会"失败前先偏一档"。
+- **到第 N 次仍拒**：换模型，按 `fallbackModels` 轮换（如 `auto/glm-5.3`、`auto/kimi-k3`）。
+
+```
+npx dsh-purge-ios boost                 # 看开关、最近 5 次重试（温度 / 是否换模型）
+npx dsh-purge-ios boost --off           # 关掉这一层（只留补丁）
+npx dsh-purge-ios boost --on
+```
+
+配置在 `$DSH_HOME/dsh-purge-ios/boost.json`，日志在 `boost-log.jsonl`（只记温度、模型、命中的臂与字符数，**不记正文**，1 MB 自动折半）。没有 `llm` 通道时这一层完全放行，不接管。
+
 ## 数据与隐私
 
 插件**不联网、无遥测、不收集任何使用数据**。state、日志、备份全部留在本机 `$DSH_HOME/dsh-purge-ios/` 与 profile 副本内，卸载时随副本一起删除；补丁内容只写进副本，不回传、不上报。
@@ -139,6 +156,7 @@ lib/ios/state.mjs     state.json、就绪哨兵与同步锁
 lib/ios/hotpath.mjs   core 热路径：state + 哨兵 + 指纹都过才返回副本（5 秒缓存）
 lib/ios/shadow.mjs    整 scope 铺平 + 依赖闭包 + 两道闸门 + 落地 + 回滚
 lib/ios/lifecycle.mjs 启动时判断要不要铺 / 补缺包 / 过期重建
+lib/ios/boost.mjs     重试层：逐轮采样 + 模型回退（挂在 llm/stream）
 bin/dsh-purge-ios.mjs CLI
 docs/self-heal.md     自愈矩阵与自测方法
 docs/porting.md       移植层边界：哪些属于上游、哪些属于本层

@@ -280,7 +280,8 @@ function packageHook() {
   };
   pkg.keywords = [...new Set([...(pkg.keywords || []), "ios", "writable-host", "eperm"])];
   pkg.scripts = pkg.scripts || {};
-  pkg.scripts["test:ios"] = "node --test test/ios-shadow.test.mjs test/ios-anchors.test.mjs";
+  pkg.scripts["test:ios"] =
+    "node --test test/ios-shadow.test.mjs test/ios-anchors.test.mjs test/ios-boost.test.mjs";
   pkg.scripts.ci = "node scripts/ci.mjs";
   pkg.scripts["sync:upstream"] = "node scripts/sync-upstream.mjs";
   if (JSON.stringify(pkg) !== before) {

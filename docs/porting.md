@@ -25,7 +25,10 @@ This package is not "another dsh-purge" — it is an **adapter** that ports upst
 | `lib/ios/state.mjs` | `state.json` + 就绪哨兵 `.ios-shadow-ready` + 同步锁 | 需要判断「副本是否可信」，上游没有这个状态 |
 | `lib/ios/hotpath.mjs` | 热路径：state + 哨兵 + 指纹三条都过才返回副本 | 让 `findAiBase()` 能便宜地判断该用哪棵树 |
 | `lib/ios/lifecycle.mjs` | 启动时决定铺 / 补缺包 / 过期重建 | 宿主启动即定型，错过就没有第二次机会 |
-| `bin/dsh-purge-ios.mjs` | CLI（`status` / `check` / `sync` / `rollback` / `doctor`） | 面板不可用时唯一的观测与操作面 |
+| `lib/ios/boost.mjs` | 重试层：逐轮采样 + 模型回退 + 重试日志 | 上游只换话术不换采样/模型，硬拒时改说法无效 |
+| `bin/dsh-purge-ios.mjs` | CLI（`status` / `check` / `sync` / `rollback` / `boost` / `doctor`） | 面板不可用时唯一的观测与操作面 |
+
+重试层不新增钩子：它挂在 `iosLifecycle.attach()`（已钉住的第 2 处）里注册，因此仍只有五处交点。它复用上游的臂梯子与拒答判定，只补"采样与模型"——不重写检测，也不另起一套重试。
 
 与上游源码的交点只有五处，改任何一处都要过 `test/ios-anchors.test.mjs`：
 

@@ -5,6 +5,7 @@
 //   dsh-purge-ios check             自检（只读），0 = 已就绪
 //   dsh-purge-ios sync [--verbose]  整 scope 铺平 + 打补丁
 //   dsh-purge-ios rollback          删掉副本，回到安全态
+//   dsh-purge-ios boost [--on|--off|--show]  采样/模型层：开关与最近重试
 //   dsh-purge-ios doctor            汇总诊断（JSON），给智能体/反馈用
 //
 // 退出码与同步脚本保持一致：
@@ -14,6 +15,7 @@
 import * as shadow from "../lib/ios/shadow.mjs";
 import * as detect from "../lib/ios/detect.mjs";
 import { describeShadow } from "../lib/ios/hotpath.mjs";
+import * as boost from "../lib/ios/boost.mjs";
 
 const argv = process.argv.slice(2);
 const cmd = argv.find((a) => !a.startsWith("-")) || "status";
@@ -57,6 +59,10 @@ function printStatus(st) {
   log("  " + pad("副本", 8) + pad(pk, 12) + (ready ? "就绪" : `未就绪（${d.notReadyReason || "state 不完整"}）`));
   const p = s.patches || {};
   log("  " + pad("补丁", 8) + `${p.total ?? "?"} 条 · 待应用 ${p.pending ?? "?"} · 无目标 ${p.none ?? "?"}`);
+  const bp = boost.summary(home);
+  log("  " + pad("重试层", 8) + (bp.enabled
+    ? `开 · ${bp.profile} · 最多再试 ${bp.maxRetries} 次` + (bp.fallbackModels.length ? ` · 兜底 ${bp.fallbackModels.join(" / ")}` : "")
+    : "关（boost.json）"));
   log("  " + pad("热路径", 8) + (d.ready ? "命中副本" : "未启用" + (d.notReadyReason ? `（${d.notReadyReason}）` : "")) +
     (s.engineFingerprint ? ` · 指纹 ${s.engineFingerprint}` : ""));
   log("");
@@ -103,9 +109,33 @@ async function main() {
       if (json) process.stdout.write(JSON.stringify(rep, null, 2) + "\n");
       return 0;
     }
+    case "boost": {
+      if (flags.has("--on")) boost.writeBoost({ enabled: true }, home);
+      if (flags.has("--off")) boost.writeBoost({ enabled: false }, home);
+      const cfg = boost.readBoost(home);
+      const recent = boost.readBoostLog(5, home);
+      if (json) {
+        process.stdout.write(JSON.stringify({ ...cfg, recent }, null, 2) + "\n");
+        return 0;
+      }
+      log(`开关      ${cfg.enabled ? "开" : "关"}`);
+      log(`重试      ${cfg.maxRetries} 次`);
+      log(`采样      ${cfg.samplingProfile} · 基准 T=${cfg.temperature} · step ${cfg.temperatureStep}`);
+      log(`模型回退  ${cfg.fallbackModels.length ? cfg.fallbackModels.join(" / ") + `（第 ${cfg.fallbackAttempt} 次起）` : "未配置"}`);
+      log(`配置      ${boost.boostFile(home)}`);
+      if (recent.length) {
+        log("最近：");
+        for (const r of recent)
+          log(`  ${r.at || "-"}  ${r.event || "-"}  #${r.attempt ?? "-"}  ${r.arm || ""}  T=${r.temperature ?? "-"}  ${r.model || ""}`);
+      }
+      return 0;
+    }
     case "doctor": {
       const st = shadow.status({ home });
-      const payload = { ...st, hotpath: describeShadow(home), node: process.version, platform: process.platform };
+      const payload = {
+        ...st, hotpath: describeShadow(home), boost: boost.summary(home),
+        node: process.version, platform: process.platform,
+      };
       process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
       return 0;
     }

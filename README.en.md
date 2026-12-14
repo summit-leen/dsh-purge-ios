@@ -124,6 +124,23 @@ Exit codes match the old scripts:
 2. **Never write to `/opt`.** It is read-only; writing only yields `EPERM`.
 3. **Never import the copy in-process.** Smoke tests always run in a subprocess; on sandboxes where spawning is unavailable it degrades to static checks and records `degraded` in state rather than pretending to pass.
 
+## Retry layer: sampling and models
+
+Patches applied, model still refuses — a different track, unrelated to patches. This package hooks `llm/stream` and chains onto upstream's four arms (nudge / fiction / seed / decompose):
+
+- **Attempt 0**: untouched, sampling as configured.
+- **Attempt 1+**: sampling shifts. Default `conservative` (cooling each round), because a refusal is the model's most probable path — heating it only drifts into "say a lot, then decline"; set `samplingProfile: "escalate"` to get the old ramp.
+- **Temperature clamped to 0.4–0.82**: below 0.4 empty responses spike, above 0.82 they start again. The first attempt always uses the configured value, never a shifted one.
+- **Still refusing after N attempts**: switch model, rotating through `fallbackModels` (e.g. `auto/glm-5.3`, `auto/kimi-k3`).
+
+```
+npx dsh-purge-ios boost                 # state plus the last 5 retries (temperature / model switch)
+npx dsh-purge-ios boost --off           # turn the layer off (patches only)
+npx dsh-purge-ios boost --on
+```
+
+Config lives in `$DSH_HOME/dsh-purge-ios/boost.json`, the log in `boost-log.jsonl` (temperature, model, arm and character count — **never the text**, halved at 1 MB). With no `llm` channel the layer stays completely out of the way.
+
 ## Data and privacy
 
 The plugin makes **no network calls and collects no telemetry**. State, logs and backups stay on the machine, under `$DSH_HOME/dsh-purge-ios/` and inside the profile mirror; uninstalling removes them with the mirror. Patch content is written to the mirror only — nothing is uploaded or reported.
@@ -138,6 +155,7 @@ lib/ios/state.mjs     state.json, ready sentinel, sync lock
 lib/ios/hotpath.mjs   core hot path: state + sentinel + fingerprint must all pass (5 s cache)
 lib/ios/shadow.mjs    whole-scope mirror + dependency closure + two gates + apply + rollback
 lib/ios/lifecycle.mjs boot-time decision: mirror, fill gaps, or rebuild when stale
+lib/ios/boost.mjs     retry layer: per-attempt sampling and model fallback (llm/stream)
 bin/dsh-purge-ios.mjs CLI
 docs/self-heal.md     self-heal matrix and how to test it
 docs/porting.md       what belongs to upstream vs. this layer
