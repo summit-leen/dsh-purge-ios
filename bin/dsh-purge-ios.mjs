@@ -39,6 +39,14 @@ function width(str) {
 }
 const pad = (s, n) => s + " ".repeat(Math.max(0, n - width(s)));
 
+// 重试层与副本无关，副本没铺也要能看见它开没开。
+function retryLine() {
+  const bp = boost.summary(home);
+  if (!bp.enabled) return "关（boost.json）";
+  return `开 · ${bp.profile} · 最多再试 ${bp.maxRetries} 次` +
+    (bp.fallbackModels.length ? ` · 兜底 ${bp.fallbackModels.join(" / ")}` : " · 未配兜底模型");
+}
+
 function printStatus(st) {
   const s = st.state;
   const d = describeShadow(home);
@@ -51,6 +59,7 @@ function printStatus(st) {
     log("  " + pad("副本", 8) + (st.engine ? `${st.packages.inShadow}/${st.packages.total}  未铺` : "引擎未找到"));
     log("  " + pad("补丁", 8) + "未落地");
     log("  " + pad("热路径", 8) + "未启用（no-state）");
+    log("  " + pad("重试层", 8) + retryLine());
     log("");
     log("  → 跑 npx dsh-purge-ios sync，再完全退出宿主重开一次");
     return;
@@ -59,10 +68,7 @@ function printStatus(st) {
   log("  " + pad("副本", 8) + pad(pk, 12) + (ready ? "就绪" : `未就绪（${d.notReadyReason || "state 不完整"}）`));
   const p = s.patches || {};
   log("  " + pad("补丁", 8) + `${p.total ?? "?"} 条 · 待应用 ${p.pending ?? "?"} · 无目标 ${p.none ?? "?"}`);
-  const bp = boost.summary(home);
-  log("  " + pad("重试层", 8) + (bp.enabled
-    ? `开 · ${bp.profile} · 最多再试 ${bp.maxRetries} 次` + (bp.fallbackModels.length ? ` · 兜底 ${bp.fallbackModels.join(" / ")}` : "")
-    : "关（boost.json）"));
+  log("  " + pad("重试层", 8) + retryLine());
   log("  " + pad("热路径", 8) + (d.ready ? "命中副本" : "未启用" + (d.notReadyReason ? `（${d.notReadyReason}）` : "")) +
     (s.engineFingerprint ? ` · 指纹 ${s.engineFingerprint}` : ""));
   log("");
