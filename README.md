@@ -20,11 +20,13 @@ Error: Host backup failed (65 files); patch writes cancelled.
 
 _DSH 0.2.2-rc.4 · 插件 1.7.26-ios.2 · 磁盘写入 58/58 · 待应用 0 · 未启用 2 · 本端不适用 14_
 
-_截图为 `1.7.26-ios.2` 真机；`1.8.0-ios.1`（上游 1.8.0、补丁表 73 条）在真机上是同一口径：磁盘写入 **58/58**、待应用 **0**。_
+_截图为 `1.7.26-ios.2` 真机；`1.8.6-ios.1`（上游 1.8.0、补丁表 73 条）在真机上是同一口径：磁盘写入 **58/58**、待应用 **0**。_
 
 装法：`npm pack` 出 tgz → 用 DSH 的插件安装入口装它 → 完全退出宿主再打开。已装 `dsh-purge-community` 的请先卸载，两者不能共存。
 
-`DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.8.0 · 本包 1.8.0-ios.1`
+`DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.8.6 · 本包 1.8.6-ios.1`
+
+当前版本 **1.8.6-ios.1** · 适配 **DSH Desktop 0.2.2-rc.4**
 
 许可：上游 MIT + iOS 新增部分非商用，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准）
 
@@ -55,16 +57,28 @@ Error: Host backup failed (65 files); patch writes cancelled.
 用 DSH 的插件安装入口装本地 tgz（`package.json` 里 `dsh.install.preferred` 仍是 `tarball`）：
 
 ```
-curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.0-ios.1.tgz
+curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.6-ios.1.tgz
 ```
 
 或本地打包：
 
 ```
-npm pack          # 产出 dsh-purge-ios-1.8.0-ios.1.tgz
+npm pack          # 产出 dsh-purge-ios-1.8.6-ios.1.tgz
 ```
 
 然后在宿主里用与社区版相同的方式安装这个 tgz。装完**必须完全退出宿主再打开**（见下面的时序）。
+
+也可以用安装脚本：macOS / Linux 用 `scripts/install.sh`，Windows 用 `scripts/install.ps1`。脚本先下载固定版本 tgz，在**插件加载前**落盘并调用官方 CLI 安装；它**不修改全局 npm 源**。边界与已验证范围见 issue #7。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/master/scripts/install.sh | bash
+```
+
+按固定版本安装：
+
+```
+dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.6-ios.1/dsh-purge-ios-1.8.6-ios.1.tgz"
+```
 
 > **从 1.7.26-ios.x 升上来**：1.8.0 换了默认注入提示词（delivery contract + 25 条 Scoped Rules，旧的「Little Code Sauce」人设退役）。没改过 `~/.dsh/prompt-inject.md` 的会自动换成新提示词；改过的视为用户自定义保留、不会被覆盖，想用新版就手动删掉该文件再完全退出宿主。
 
@@ -180,7 +194,7 @@ CHANGELOG.md          变更日志
 - `lib/core.js`：`findAiBase()` / `enumeratePatchAiBases()` 先看副本；
 - `lib/index.js`：`patchHost()` 替掉 4 处 `resolveInstance().host`，并在 `apply()` 里挂上生命周期。
 
-其余全部是上游 1.8.0 原样代码（含面板、补丁表、演练台）。
+其余全部是上游 1.8.6 原样代码（含面板、补丁表、演练台）。
 
 ---
 
@@ -204,7 +218,7 @@ GitHub Actions 已启用：`.github/workflows/ios-ci.yml` 两个作业——`tes
 
 ## 与上游的关系
 
-- 上游：[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区维护版，MIT），本包 fork 自 `v1.8.0`。
+- 上游：[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区维护版，MIT），本包 fork 自 `v1.8.6`。
 - 包名改成 `dsh-purge-ios` 是为了与社区版区分，避免互相覆盖；内部身份、安装/更新/修复路径都已跟着改名。
 - 更新源指向本仓库；上游发版后用 `scripts/sync-upstream.mjs` 跟版（覆盖上游文件 → 重打钩），冲突集中在上面两处 + 包名。
 
@@ -226,7 +240,7 @@ GitHub Actions 已启用：`.github/workflows/ios-ci.yml` 两个作业——`tes
 
 | 范围 | 授权 |
 |---|---|
-| 上游 1.8.0 原样代码（面板、补丁表、`core.js` / `index.js` 原始实现） | MIT，见 [`LICENSE`](./LICENSE) |
+| 上游 1.8.6 原样代码（面板、补丁表、`core.js` / `index.js` 原始实现） | MIT，见 [`LICENSE`](./LICENSE) |
 | 本 fork 新增部分（`lib/ios/**`、`bin/`、`scripts/`、`test/ios-*`、本文档） | MIT + 附加条款，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准） |
 
 新增部分**禁止任何商用与盈利**：不得出售、付费分发、用于营利产品、提供付费托管/SaaS、打包进商业软件或靠广告订阅获利；商用需取得书面许可。

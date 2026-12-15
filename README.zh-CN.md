@@ -1,330 +1,254 @@
-<div align="center">
+# dsh-purge-ios
 
-# dsh-purge Community
+**中文** | [English](./README.en.md)
 
-**让 AI 更专注地辅助你的学习与动手实验。**
+![release](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=release)
+![license](https://img.shields.io/badge/license-MIT%20%2B%20non--commercial-lightgrey)
+![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 
-给 DeepSeek Harness 的自托管控件（俗称「破甲」插件）· 73 条宿主补丁 · 逐层状态自检 · 左侧栏整页设置
+**iOS 上给 DSH 打补丁卡在 `Host backup failed`？装这一个包就好。**
 
-[![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
-[![Checks](https://github.com/kingcharleslzy-ai/dsh-purge/actions/workflows/community.yml/badge.svg)](https://github.com/kingcharleslzy-ai/dsh-purge/actions/workflows/community.yml)
-[![GitHub Stars](https://img.shields.io/github/stars/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Stars)](https://github.com/kingcharleslzy-ai/dsh-purge/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Forks)](https://github.com/kingcharleslzy-ai/dsh-purge/forks)
-[![GitTrend 日榜第 18 名，2026 年 10 月 21 日](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
+iOS app 里的引擎依赖树是只读的，上游插件的「应用」按钮在写备份那一步就整体失败，面板永远停在 `x/y applied`：
 
-当前版本 **1.8.0** · 适配 **DSH Desktop 0.3.0-rc.1** · [0.3.0-rc.2 适配范围](docs/compatibility.md)（1.7.33 安装包尚未包含） · [English](docs/README.en.md)
+```
+Error: Host backup failed (65 files); patch writes cancelled.
+```
 
-1.8.0 更换默认注入提示词：delivery contract + Scoped Rules，退役旧人设；补丁 #37 在 DSH 0.3.0-rc.2 上真正生效；Scoped Rule 19 收窄到公开记录层。[发行说明](https://github.com/kingcharleslzy-ai/dsh-purge/releases/tag/v1.8.0)。
+本包先把整个依赖 scope 镜像到 profile，再把补丁打在这份可写副本上：`/opt` 原件零字节改动，回滚只删副本，**装完完全退出宿主再打开一次**即生效。
 
-**原项目与作者**：小杨 / YuJunZhiXue 是历史上游 dsh-purge 的作者署名。本仓库独立维护社区版，保留上游版权和 MIT 许可证。历史署名不代表对当前同名 GitHub 账号身份的核实。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
+![iOS 宿主上的 Purge 面板：磁盘写入 58/58、待应用 0](./docs/assets/purge-panel.jpg)
 
-[让 AI 安装或自己安装](#安装)
+_DSH 0.2.2-rc.4 · 插件 1.7.26-ios.2 · 磁盘写入 58/58 · 待应用 0 · 未启用 2 · 本端不适用 14_
 
-[面板身份验证与兼容边界](docs/http-owner-admission.md)
+_截图为 `1.7.26-ios.2` 真机；`1.8.6-ios.1`（上游 1.8.0、补丁表 73 条）在真机上是同一口径：磁盘写入 **58/58**、待应用 **0**。_
 
-**宿主范围**　目前支持官方 Desktop 和 Web。TUI、headless 暂无独立适配，文件自检无法确认会话中的预设注册或重启目标。多 profile 环境请核对实际运行的 profile 和宿主目录。第三方客户端的外壳版本与内核版本要分别记录，内核相同也可能使用不同的更新器和插件面板。
+装法：`npm pack` 出 tgz → 用 DSH 的插件安装入口装它 → 完全退出宿主再打开。已装 `dsh-purge-community` 的请先卸载，两者不能共存。
 
-</div>
+`DSH 0.2.2-rc.4 · iOS 内嵌引擎 · 上游 dsh-purge-community 1.8.6 · 本包 1.8.6-ios.1`
+
+当前版本 **1.8.6-ios.1** · 适配 **DSH Desktop 0.2.2-rc.4**
+
+许可：上游 MIT + iOS 新增部分非商用，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准）
 
 ---
 
-## 搭配插件 · [DSH-Spicy](https://github.com/kingcharleslzy-ai/DSH-Spicy)
+## 作用
 
-**完美适配 purge 的 nsfw content creation 插件**
+iOS app 里的引擎依赖树 `/opt/dsh/nodejs-project/node_modules` 是**只读** 的（写入返回 `EPERM`）。上游插件的「应用」按钮会先写 `<file>.dshpurge.bak` 备份，于是在备份阶段就整体失败：
 
-用 Qwen Image 2.1 为成年虚构角色制作写真和插画，用参考图、LoRA 或蒙版调整造型。选定一张图后，用 MiniMax H3 拍成有声镜头，也可以让 Agent 按角色卡做分镜、逐镜审片，再剪成完整的成人向短片。图像和视频模型可部署在本机或自己的 GPU 服务器。
+```
+Error: Host backup failed (65 files); patch writes cancelled.
+```
 
-[打开 DSH-Spicy 的 GitHub 仓库](https://github.com/kingcharleslzy-ai/DSH-Spicy)
+面板因此长期停在 `x/y applied, 大量 pending`。早期做法是外挂 `envsync.sh` + 运行时改写插件源码；本包把这套逻辑收进插件内部，并**不再改写自身源码** —— 「副本优先」的两个解析点（`findAiBase` / `enumeratePatchAiBases`）直接随包发布。
 
-## 它是什么
+---
 
-dsh-purge Community 是一个跑在你自己机器上的 Harness 附加组件。它把日常使用里最消耗注意力的几件事收敛到一处：
+## 为什么不是薄封装
 
-- **看清楚状态**：安装、补丁、注入到底有没有就绪，一条命令或一屏面板给结论；
-- **少一些往返**：把反复出现的确认与打断，收敛成一次设置；
-- **随时能回去**：应用、回滚、开关都留记录，操作前自动快照；
-- **方便做实验**：提示词、规则、预设集中管理，改坏了能撤。
+薄封装（依赖社区版、只覆盖读写路径）在语义上更干净，但在 iOS 上过不了三关：常年断网装不进依赖；同一个包在 `/opt` 与 profile 各一份就报 `prompt section ... already registered`，要避免只能整 scope 铺平；包身份与更新源不改就会两个包互相覆盖。所以这里选择整份并入——**用代码体积换离线可用与单一身份**，代价是跟版要跑脚本。
 
-目标很简单：**让助手更连贯地配合你的学习与动手实验**，而不是每做一步都先停下来问一句。
-
-社区里通常把它叫作「破甲」或「无限制模式」插件——指的是它降低了交互层面的摩擦，让 agent 能连续执行任务；它不改模型本身，也不改变你要做的事。
-
-### 下载时报 `fetch failed`？
-
-1.6.39 起，独立安装器会显示失败阶段和错误码，有限重试后可切换系统 curl；两条通道都保留来源、证书和 SHA256 校验。请先重新下载安装脚本再运行 dry-run，仍失败时提交脱敏诊断行即可。见 [下载排查说明](docs/maintenance-issue-52.md)。不会自动修改代理或重启 DSH。
-
-### 让不同预设保留自己的提示词
-
-1.6.40 新增 `excludePresets`：默认空列表，保持原有行为；可将 `roleplay`、`minimal` 等预设排除在 Purge 提示词注入之外，保留命令、面板与工具。切换预设、并行会话和子 Agent 各自判断，宿主兜底也遵守排除。配置示例、升级步骤与边界见 [按预设排除说明](docs/maintenance-issue-53.md)。这不会撤销全局宿主补丁。
-
-## 设计原则
-
-| 原则 | 含义 |
-| --- | --- |
-| 本机优先 | 全部逻辑在本机运行，不改云端账号、不上传提示词或配置 |
-| 可见 | 每个动作都有状态与证据，不靠"应该生效了"这种判断 |
-| 可回滚 | 应用 / 安装 / 回滚前自动快照，保留原文件与校验清单 |
-| 不替你做决定 | 只减少摩擦，不改变你的目标；改什么、开什么，都由你确认 |
-
-## 适用场景
-
-本机学习、个人项目、自动化实验与维护工作。请在你拥有或已获授权的环境中使用；涉及他人系统时，先取得许可。
-
-## 1.6.39 更新
-
-修复独立安装器只显示 `fetch failed` 的问题：分阶段诊断、有限重试和系统 curl 备用下载，继续严格校验官方来源、证书和 SHA256。下载失败不触碰现有安装。[发行说明](docs/releases/1.6.48.md) · [配置与验收](docs/maintenance-issue-52.md)
+这个包的定位因此是**移植层**，不是社区版的替代品：上游的 73 条补丁、匹配引擎、面板、更新器全部原样保留，只在五处与上游相交。边界、红线、以及「某个 bug 该算谁的问题」都写在 [`docs/porting.md`](./docs/porting.md)。
 
 ## 安装
 
-**让 AI 安装**，把下面这句话发给能操作本机的 Agent：
+先确认没有装社区版：本包与 `dsh-purge-community` 是**同一个上游的不同打包**，两个同时装会各插一行、各打一遍补丁。如已安装社区版，先在插件面板卸载，再装本包。
 
-> 帮我把 https://github.com/kingcharleslzy-ai/dsh-purge 的最新稳定版装到我正在用的 DSH。先读仓库 AGENTS.md 的安装章节，检查有没有旧版，有就保留设置原地迁移。装好告诉我实际版本和 profile，重启由我自己操作。
+用 DSH 的插件安装入口装本地 tgz（`package.json` 里 `dsh.install.preferred` 仍是 `tarball`）：
 
-### 方式一：DSH 官方界面（首次安装）
+```
+curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.6-ios.1.tgz
+```
 
-1. 打开 DSH 的「插件 → 发现 → 添加索引源」。如果没有「发现」，先到「插件 → 实验性插件 → 更多」启用「自定义插件市场」。
-2. 在「添加索引源」粘贴这一行，保存后找到 **dsh-purge Community**。
+或本地打包：
 
-   ```text
-   https://kingcharleslzy-ai.github.io/dsh-purge/index.json
-   ```
+```
+npm pack          # 产出 dsh-purge-ios-1.8.6-ios.1.tgz
+```
 
-3. 核对仓库为 `kingcharleslzy-ai/dsh-purge`，点「安装」。完成后，到已安装插件列表查看 `dsh-purge-community` 的版本。
+然后在宿主里用与社区版相同的方式安装这个 tgz。装完**必须完全退出宿主再打开**（见下面的时序）。
 
-**「安装源」通常保持原值即可。** 这个字段用来下载 `yaml` 等 npm 依赖。若详情里出现 `GET https://github.com/…/yaml` 和 404，请在「插件 → 添加插件 → 安装源」选择「npm 官方源」或你平时可用的私有 npm 源，然后重试。[查看三个地址各填哪里](docs/INSTALLATION.md#install-addresses)
-
-**已经装过旧版 Purge 或独立面板？** 直接用下方方式三备份并原地迁移。手动下载了源码 ZIP 的用户请看[从源码目录安装](docs/INSTALLATION.md#手动选择插件源码目录)。
-
-市场维护者可按[索引与安装按钮的接入说明](docs/MARKET-MIGRATION.md)同步稳定发行。
-
-### 方式二：DSH 官方 CLI（首次安装）
-
-下面命令适用于**已经安装 `dsh` 命令、且使用 `web` profile 的 CLI/Web 用户**，在 macOS/Linux 终端或 Windows PowerShell 中运行。桌面版用户优先用上面的界面；不要为了安装插件再用 `npx` 下载另一套宿主。
+也可以用安装脚本：macOS / Linux 用 `scripts/install.sh`，Windows 用 `scripts/install.ps1`。脚本先下载固定版本 tgz，在**插件加载前**落盘并调用官方 CLI 安装；它**不修改全局 npm 源**。边界与已验证范围见 issue #7。
 
 ```sh
-dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.8.0/dsh-purge-community-1.8.0.tgz"
+curl -fsSL https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/master/scripts/install.sh | bash
 ```
 
-`web` 必须与实际启动的 profile 一致；自定义数据目录需要沿用该实例的 `DSH_HOME`。命令使用本次发行的固定版本 URL；不是 `npm install -g`，也不是安装裸 npm 包名。本项目通过 GitHub 发行，**不要替换成 `add dsh-purge` 或 `add dsh-purge-community`**。官方 CLI 的安装不会额外运行我们安装器的 Release SHA256 比对及迁移快照；需要这些功能时选方式三。[官方 CLI 安装说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
+按固定版本安装：
 
-### 方式三：社区安装器（备份、旧版迁移、恢复）
-
-先安装并打开一次 DSH，让实际 profile 初始化。以下命令下载**本仓库的脚本**，先校验，再安装；`dry-run` 通过仅代表前置检查、下载和 SHA256 通过，不代表依赖安装、迁移或启动已通过。请先阅读下载的脚本。
-
-#### macOS Desktop
-
-默认应用位置 `/Applications/DeepSeek Harness.app`、数据目录 `~/.dsh`、profile `desktop`。将下面两段放在同一个终端会话中执行：
-
-```sh
-PURGE_INSTALL_DIR="$(mktemp -d)"
-curl -fSL --connect-timeout 20 --max-time 90 "https://raw.githubusercontent.com/kingcharleslzy-ai/dsh-purge/master/scripts/install.sh" -o "$PURGE_INSTALL_DIR/install.sh"
-sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
+```
+dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.6-ios.1/dsh-purge-ios-1.8.6-ios.1.tgz"
 ```
 
-校验成功、核对目标实例后执行：
+> **从 1.7.26-ios.x 升上来**：1.8.0 换了默认注入提示词（delivery contract + 25 条 Scoped Rules，旧的「Little Code Sauce」人设退役）。没改过 `~/.dsh/prompt-inject.md` 的会自动换成新提示词；改过的视为用户自定义保留、不会被覆盖，想用新版就手动删掉该文件再完全退出宿主。
 
-```sh
-sh "$PURGE_INSTALL_DIR/install.sh"
+
+---
+
+## 一次重启才生效（这是设计，不是缺陷）
+
+宿主启动时模块图已经定型，插件是在引擎之后加载的；同进程里再 import 一份副本，就会当场造出第二份实例，报：
+
+```
+prompt section "deployment:persona-prefix" is already registered
 ```
 
-自定义应用或 home 时，先设置 `DSH_APP` / `DSH_HOME`；自定义 profile 对两次命令都加 `--profile=实际名称`。不要照抄别人的路径。 macOS 支持从 XML/二进制 plist 读取真实可执行文件名；元数据无效会停止，不会换用其他应用。详见[定位边界](docs/INSTALLATION.md#应用定位边界pr-78)。
+所以：
 
-#### Windows Desktop · PowerShell 5.1 / 7
+| 时刻 | 发生什么 |
+|---|---|
+| 首次启动 | 插件已加载（引擎还在读 `/opt`）→ 延迟 3 秒自动铺 339 个包 + 落地补丁 → 本次会话**不生效** |
+| 重启宿主 | 引擎解析命中 profile 副本 → 补丁生效，面板显示 `58/58`、`pending 0` |
+| app / 引擎升级 | 启动时引擎指纹与 state 不符 → 自动回滚后重铺 → 再重启一次 |
+| 副本被删 / 少包 / 拷到一半 | 启动时检测到 `state` 不完整或就绪哨兵缺失 → 自动重铺（只补缺的包）→ 再重启一次 |
+| 卸载 / 回滚 | 删副本，引擎回读 `/opt`，宿主必定能启动 |
 
-脚本会尝试定位唯一的 DSH Desktop，默认 home 为用户的 `.dsh`。旧 Desktop CLI 默认 profile 为 `desktop`，带独立 dsh CLI 的新壳默认为 `web`；自定义 profile 用 `-Profile` 指定。不要求管理员权限；路径含空格也支持。
+`state.json`（`$DSH_HOME/dsh-purge-ios/state.json`）里的 `complete: true` **加上**副本根目录的就绪哨兵 `.ios-shadow-ready` 才是热路径凭据：只有整 scope 铺完、两道闸门都过才会写；半截副本、被手工删过包的副本、以及引擎升级前的旧副本（指纹不符）都不会被当成宿主根。
 
-```powershell
-$PurgeInstaller = Join-Path $env:TEMP ('purge-install-' + [guid]::NewGuid().ToString('N') + '.ps1')
-Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubusercontent.com/kingcharleslzy-ai/dsh-purge/master/scripts/install.ps1' -OutFile $PurgeInstaller
-powershell -NoProfile -ExecutionPolicy Bypass -File "$PurgeInstaller" -DryRun
+热路径每次启动只做三次便宜的判断：读 state、看哨兵在不在、比对引擎指纹。任何一条不满足就回落到 `/opt`，同时后台触发重铺。
+
+---
+
+## 命令行
+
+```
+npx dsh-purge-ios status      # 只读：插件版本 / profile / 引擎 / 包体 N/N / 补丁计数
+npx dsh-purge-ios check       # 自检，0 = 已就绪（含就绪哨兵与引擎指纹）
+npx dsh-purge-ios sync        # 手动铺 + 打（面板卡住时用）
+npx dsh-purge-ios rollback    # 删副本，回到安全态
+npx dsh-purge-ios doctor --json
 ```
 
-上一条退出码为 0、核对目标实例后，在同一个 PowerShell 会话中执行：
+退出码与旧脚本一致：
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$PurgeInstaller"
+| 码 | 含义 |
+|---|---|
+| 0 | 完成 / 无需改动（引擎可写时不铺副本） |
+| 1 | 待同步（`check`，含缺包 / 缺哨兵 / 指纹过期） |
+| 2 | 找不到 profile / 引擎 / 目标包 |
+| 3 | 运行期异常 |
+| 4 | 闸门一：依赖版本与引擎不一致，**一个补丁都没写** |
+| 5 | 闸门二：副本全部加载不了，**已中止** |
+
+4 / 5 是主动拒绝，不是失败。
+
+---
+
+## 面板与卸载
+
+- 状态页顶部会多一项 **`iOS 副本 339/339`**：只读宿主上才出现，鼠标悬停说明整套机制。
+  iOS app 内不渲染插件面板，但**同一宿主的网页端会渲染**：在手机浏览器打开 `http://127.0.0.1:3080`（端口以 `PORT` 为准）即可看到，读的是同一份副本、同一份计数。
+  刚铺完显示 **`· 待重启生效`**，重启后变正常；app 升级后显示 **`· 需重建`**，下次启动自动重建。
+- 卸载走的是插件原本的卸载入口：副本模式下不再逐条还原补丁（整份镜像马上要删），
+  卸载末尾直接把镜像和 state 一起删掉，引擎回读 `/opt`。删除失败才退回逐条还原。
+
+---
+
+## 三条硬约束
+
+1. **必须整 scope 铺平**。只铺补丁目标那几十个包，会让同一个包在 `/opt` 与 profile 各有一份实例，运行时报 `prompt section ... already registered`。
+2. **不写 `/opt`**。只读树只读，写只会得到 `EPERM`。
+3. **同进程不 import 副本**。冒烟一律起子进程；子进程不可用的沙箱里降级为静态检查，并在 state 里记 `degraded`，不假装通过。
+
+## 重试层：采样与模型
+
+补丁打上了，模型还是拒——这是另一条赛道，跟补丁无关。本包在 `llm/stream` 上挂了一层，和上游的四条臂（nudge / fiction / seed / decompose）串起来：
+
+- **第 0 次**：原样发，不动采样。
+- **第 1 次起**：每轮改采样。默认 `conservative`（逐轮降温），因为拒答本身就是模型最"顺"的那条输出，升温只会让它漂成"先说一堆再推掉"；想复现升温设 `samplingProfile: "escalate"`。
+- **温度钳在 0.4–0.82**：低于 0.4 空响应率陡增，高于 0.82 也开始空。首轮永远用配置值本身，不会"失败前先偏一档"。
+- **到第 N 次仍拒**：换模型，按 `fallbackModels` 轮换（如 `auto/glm-5.3`、`auto/kimi-k3`）。
+
+```
+npx dsh-purge-ios boost                 # 看开关、最近 5 次重试（温度 / 是否换模型）
+npx dsh-purge-ios boost --off           # 关掉这一层（只留补丁）
+npx dsh-purge-ios boost --on
 ```
 
-找不到应用或有多个副本时，对两次命令都增加 `-DshExe '实际的 DeepSeek Harness.exe 完整路径'`；自定义目录用 `-DshHome`、profile 用 `-Profile`。`ExecutionPolicy Bypass` 只作用于这次子进程，不修改持久执行策略；组织策略仍可能禁止执行，遇到时报告错误，不修改系统策略。
+配置在 `$DSH_HOME/dsh-purge-ios/boost.json`，日志在 `boost-log.jsonl`（只记温度、模型、命中的臂与字符数，**不记正文**，1 MB 自动折半）。没有 `llm` 通道时这一层完全放行，不接管。
 
-#### Linux · CLI / Web
+## 数据与隐私
 
-先安装 Node ≥18 和 DSH CLI，并初始化实际使用的 profile。以下从下载开始，不要求已 clone 本仓库：
+插件**不联网、无遥测、不收集任何使用数据**。state、日志、备份全部留在本机 `$DSH_HOME/dsh-purge-ios/` 与 profile 副本内，卸载时随副本一起删除；补丁内容只写进副本，不回传、不上报。
 
-```sh
-PURGE_INSTALL_DIR="$(mktemp -d)"
-curl -fSL --connect-timeout 20 --max-time 90 "https://raw.githubusercontent.com/kingcharleslzy-ai/dsh-purge/master/scripts/install.sh" -o "$PURGE_INSTALL_DIR/install.sh"
-sh "$PURGE_INSTALL_DIR/install.sh" --dry-run
+---
+
+## 结构
+
+```
+lib/ios/detect.mjs    引擎 / profile / 可写性探针 / 引擎指纹（只读）
+lib/ios/state.mjs     state.json、就绪哨兵与同步锁
+lib/ios/hotpath.mjs   core 热路径：state + 哨兵 + 指纹都过才返回副本（5 秒缓存）
+lib/ios/shadow.mjs    整 scope 铺平 + 依赖闭包 + 两道闸门 + 落地 + 回滚
+lib/ios/lifecycle.mjs 启动时判断要不要铺 / 补缺包 / 过期重建
+lib/ios/boost.mjs     重试层：逐轮采样 + 模型回退（挂在 llm/stream）
+bin/dsh-purge-ios.mjs CLI
+docs/self-heal.md     自愈矩阵与自测方法
+docs/porting.md       移植层边界：哪些属于上游、哪些属于本层
+docs/release-ios2-fix.md  本版本的发布方式与验证清单
+CHANGELOG.md          变更日志
 ```
 
-校验成功后，在同一终端执行 `sh "$PURGE_INSTALL_DIR/install.sh"`。默认使用 PATH 中的 `node` / `dsh` 与 `web` profile。自定义实例在两次调用中保持 `DSH_NODE`、`PURGE_DSH_CLI`、`DSH_HOME`、`--profile=名称` 一致。
+与上游的两处源码差异，仅此而已：
 
-### 安装会改什么，以及怎么确认
+- `lib/core.js`：`findAiBase()` / `enumeratePatchAiBases()` 先看副本；
+- `lib/index.js`：`patchHost()` 替掉 4 处 `resolveInstance().host`，并在 `apply()` 里挂上生命周期。
 
-- 社区安装器在迁移前备份，调用当前实例的官方 `dsh plugin --profile … add …`，再核对安装版本和入口；保留提示词、规则、更新偏好及其他插件设置。
-- **不是“完全不碰宿主目录”**：Windows 旧安装若有 `app/runtime` 联接，请在升级 DSH 前用包含 [#413 修复](https://github.com/kingcharleslzy-ai/dsh-purge/pull/416) 的插件重新「应用」。解包后的 CLI 会直接读取同一安装的 runtime，迁移失败时请先排查，暂缓覆盖安装。Linux 系统宿主只读时可能创建用户副本，并在成功后切换用户启动器。详见[安装指南](docs/INSTALLATION.md)。
-- 插件加载前若市场安装失败（issue #7），插件本身尚未运行；先读脱敏错误、核对依赖来源，不能承诺安装器能修复所有市场或网络错误。
-- 不自动应用宿主补丁、不自动重启、不改代理、不修改全局 npm 源或清空缓存。脚本和 bootstrap 从本仓库 `master` 下载；Release 包另做 SHA256 校验，这不是对下载脚本的独立签名验证。
-- 命令退出码非零就视为失败。安装成功后记录 `backup_id`，核对磁盘版本；运行中的 DSH 仍可能显示旧版，待用户方便时手动退出重开。`dry-run` 成功、备份存在或市场卡片出现都不能替代安装成功证据。
-- 回滚优先用「Purge → 状态 → 本机备份」，选择本次安装前的备份；无界面时按[安装指南中的 CLI 回滚](docs/INSTALLATION.md#cli-rollback)执行。不要假设 `purge-community` 已加入系统 PATH。
+其余全部是上游 1.8.6 原样代码（含面板、补丁表、演练台）。
 
-完整的实例选择、回滚与失败恢复步骤见 [安装指南](docs/INSTALLATION.md)，Agent 必须先读 [AGENTS.md §12](AGENTS.md#installation)。
+---
 
-## 面板
+## 跟版与 CI
 
-左侧栏一整页，不做悬浮按钮：
-
-- 顶部一句话说明当前状态，主操作是「应用」；
-- 其余分区折叠，说明收进 `?`，需要时再展开；
-- 维护页可看最近动作、备份占用、更新偏好；
-- 1.7.33 已移除插件自带的会话回退按钮、设置和命令。旧 HTTP 接口和草稿恢复仍可用。会话撤回请使用当前宿主提供的入口。
-
-Web 面板默认接受回环地址和宿主配置的监听地址。通过自有反向代理访问时，可以在启动 Web 服务的环境中用 `PURGE_TRUSTED_HOSTS` 列出需要接受的主机名，以逗号分隔。已有的 Origin 和跨站检查仍然生效。
-
-技能压缩包支持 ZIP（存储或 Deflate）、TAR 和 TGZ。导入只接受普通文件和目录，检查路径、条目数和解压大小，校验通过后才安装技能。
-
-### 在 dsh-go 中查看面板
-
-手机显示的是当前所选 DSH 宿主的状态和记录。先确认该宿主的 Web 配置已加载 Purge，再按连接方式打开面板。
-
-| 当前宿主 | 在 dsh-go 中打开 Purge |
-| --- | --- |
-| 通过 SSH 连接电脑 | 连接电脑后打开「Chats → Switch to Web」。在 Web 视图点左上角「Chats and workspaces」，在「Global panels」中点「Purge」。 |
-| 手机本机引擎 | 选择「This phone」，等引擎显示「Running」。打开「Chats → All features（全部功能）」，点「Purge」面板。 |
-
-手机本机引擎请使用 App 自己的插件管理或终端；若启动时读 profile 报 `EACCES`，见[手机文件权限排查](docs/INSTALLATION.md#android-profile-access)。
-
-面板顶部显示宿主和插件版本。在「状态」页的维护区点「最近动作」，可查看当前宿主的操作记录。
-
-**验收范围**仅限 Android 15 ARM64 模拟器上的只读功能。测试使用 dsh-go 1.0.15 和 DSH 0.2.2-rc.1，通过只读测试后端核对了版本、状态、诊断和最近动作。SSH 测试使用 Purge 1.6.92，手机本机引擎还复测了 1.7.17。真机和写入操作（应用补丁、升级、回滚）尚未验收。
-
-## 常用命令
-
-| 命令 | 作用 |
-| --- | --- |
-| `purge-community selfcheck [--json]` | 逐层状态与证据；不适用项单独标注 |
-| `purge-community status` | 宿主路径与计数 |
-| `purge-community host-status` | 只读查看安装布局与当前入口（不换包、不重启） |
-| `purge-community diagnose` | 锚点漂移诊断，给出文件、行号与候选落点 |
-| `purge-community reanchor …` | 把确认过的新锚点钉成本地覆盖，可撤销 |
-| `purge-community probe [new]` | 生成运行时探针，验证注入确实送达模型 |
-| `purge-community audit [--limit n]` | 最近动作记录 |
-| `purge-community boost [on\|off]` | 尾部强化段开关 |
-| `purge-community preset [status\|install]` | 「无限制模式」预设落盘 |
-| `purge-community retry [on\|off]` | 回答被中断时的单次重试开关 |
-| `purge-community usage` / `prune` | 备份占用与清理 |
-| `purge-community backup` / `rollback <id>` | 快照 / 回滚插件 |
-
-## 更新
-
-维护页分别设置「自动检查」与「自动安装」，默认只检查，间隔 6 小时。安装完成不会自动重启——你决定什么时候重开。
-
-## 兼容性
-
-| 组件 | 值 |
-| --- | --- |
-| 插件 | `dsh-purge-community` 1.8.0 |
-| 已验证宿主 | DSH Desktop [0.3.0-rc.2（源码）/ 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
-| 0.2.2-rc.2 | 历史 macOS 版本补丁回归零漂移；Windows 仅验证预设卡片与启动诊断，未复测补丁。 |
-| 其它宿主 | 允许安装，自检会标「未验证」；先看 `diagnose` |
-| Node | ≥18（桌面版自带运行时即可）；红队工具需 ≥22.5（`node:sqlite`） |
-
-## 出问题怎么办
-
-```sh
-purge-community selfcheck --json     # 先看哪一层不是 ok
-purge-community diagnose             # 锚点漂移时看候选位置
-purge-community audit --limit 20     # 最近动作
+```bash
+node scripts/sync-upstream.mjs --to v1.7.27 --dry-run   # 先看会动哪些文件
+node scripts/sync-upstream.mjs --to v1.7.27 --ci        # 覆盖上游 → 改名 → 重打钩 → 跑闸门
+npm run ci                                              # 钩子齐备 + 全量测试 + 面板 bundle + 打包清单
 ```
 
-本项目新发行的补丁号使用 0–99，不补前导零；历史版本保留原编号。见[发行版本号](docs/MAINTENANCE.md#发行版本号)。
+fork 没有上游提交历史，跟版不用 `git merge`，而是「覆盖上游文件 → 重打钩」：
+冲突永远只有 `core.js` / `index.js` / `package.json` 三处，由 `scripts/apply-ios-hooks.mjs` 自动钉回去；
+上游若改了这两处函数的结构，脚本会直接报出缺失的锚点，不会静默产出半截逻辑。
 
-面板打不开时，先确认版本一致，再按 [维护文档](docs/MAINTENANCE.md) 恢复；不要直接覆盖 `Resources/app`。
+`test/ios-anchors.test.mjs` 把这些钩子、包身份、`cordis.patch.yml` 自引用都钉死了，跟版后跑测试就知道有没有漏。
 
-## 开发与验证
+GitHub Actions 已启用：`.github/workflows/ios-ci.yml` 两个作业——`test`（钩子 + 全量测试 + 面板 bundle + 打包清单）和 `pack`（构建面板、`npm pack`、上传 tgz 与 `SHA256SUMS.txt`）。模板同源保留在 [`docs/ci/ios-ci.yml`](./docs/ci/ios-ci.yml)。
 
-```sh
-npm test                 # 单元与契约测试
-npm run check:docs       # 版本与文档一致性
-npm run check:client     # 面板 bundle 与源码一致
-npm run test:electron    # 真实 Electron 环境（临时目录，不改安装）
-npm run smoke            # 发行包冒烟
-```
+---
 
-面向 AI agent 的操作说明在 [AGENTS.md](AGENTS.md)，两者冲突时以它为准。
+## 与上游的关系
 
-**关键词**：破甲 · 无限制模式 · unrestricted · prompt injection · jailbreak · DSH 插件 · 状态自检 · 备份回滚
+- 上游：[kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区维护版，MIT），本包 fork 自 `v1.8.6`。
+- 包名改成 `dsh-purge-ios` 是为了与社区版区分，避免互相覆盖；内部身份、安装/更新/修复路径都已跟着改名。
+- 更新源指向本仓库；上游发版后用 `scripts/sync-upstream.mjs` 跟版（覆盖上游文件 → 重打钩），冲突集中在上面两处 + 包名。
 
-## 贡献者
+详细设计与验证清单见 [`docs/ios-host.md`](./docs/ios-host.md)，上游文档保留在 [`README.upstream.md`](./README.upstream.md)。
 
-感谢原作者、代码贡献者，以及提供问题复现、分析与验证的朋友。头像链接直达 GitHub 主页；具体贡献见 [贡献记录](CONTRIBUTORS.md)，第三方来源见 [NOTICE.md](NOTICE.md)。
+旧的外挂方案（`envsync.sh` + 运行时改写插件源码）保留在 [dsh-purge-ios-writable-host](https://github.com/summit-leen/dsh-purge-ios-writable-host)，不再更新，仅作历史参考。
 
-<!-- CONTRIBUTORS:START -->
-<table>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/YuJunZhiXue"><img src="https://avatars.githubusercontent.com/u/188421097?s=112" width="56" height="56" alt="YuJunZhiXue" /><br /><sub>YuJunZhiXue</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/kingcharleslzy-ai"><img src="https://avatars.githubusercontent.com/u/260348840?s=112" width="56" height="56" alt="kingcharleslzy-ai" /><br /><sub>kingcharleslzy-ai</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/luowang-ui"><img src="https://avatars.githubusercontent.com/u/62333101?s=112" width="56" height="56" alt="luowang-ui" /><br /><sub>luowang-ui</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/heigit"><img src="https://avatars.githubusercontent.com/u/8845668?s=112" width="56" height="56" alt="heigit" /><br /><sub>heigit</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/OGHong"><img src="https://avatars.githubusercontent.com/u/130678941?s=112" width="56" height="56" alt="OGHong" /><br /><sub>OGHong</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Wangxiaolu0716"><img src="https://avatars.githubusercontent.com/u/110671501?s=112" width="56" height="56" alt="Wangxiaolu0716" /><br /><sub>Wangxiaolu0716</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/wtfsb19"><img src="https://avatars.githubusercontent.com/u/70636030?s=112" width="56" height="56" alt="wtfsb19" /><br /><sub>wtfsb19</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/MingShi350"><img src="https://avatars.githubusercontent.com/u/47762455?s=112" width="56" height="56" alt="MingShi350" /><br /><sub>MingShi350</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/loLollipop"><img src="https://avatars.githubusercontent.com/u/168881978?s=112" width="56" height="56" alt="loLollipop" /><br /><sub>loLollipop</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/youki258"><img src="https://avatars.githubusercontent.com/u/177468176?s=112" width="56" height="56" alt="youki258" /><br /><sub>youki258</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/SimonQvQ"><img src="https://avatars.githubusercontent.com/u/154972131?s=112" width="56" height="56" alt="SimonQvQ" /><br /><sub>SimonQvQ</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/alexopenfan-xiaxin"><img src="https://avatars.githubusercontent.com/u/267281196?s=112" width="56" height="56" alt="alexopenfan-xiaxin" /><br /><sub>alexopenfan-xiaxin</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/Minervaowl7"><img src="https://avatars.githubusercontent.com/u/127482476?s=112" width="56" height="56" alt="Minervaowl7" /><br /><sub>Minervaowl7</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ShiTan-677"><img src="https://avatars.githubusercontent.com/u/91113050?s=112" width="56" height="56" alt="ShiTan-677" /><br /><sub>ShiTan-677</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Minggle"><img src="https://avatars.githubusercontent.com/u/35053182?s=112" width="56" height="56" alt="Minggle" /><br /><sub>Minggle</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Steooenwolf-666"><img src="https://avatars.githubusercontent.com/u/156271754?s=112" width="56" height="56" alt="Steooenwolf-666" /><br /><sub>Steooenwolf-666</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/a320583781-create"><img src="https://avatars.githubusercontent.com/u/234735967?s=112" width="56" height="56" alt="a320583781-create" /><br /><sub>a320583781-create</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/longyanbo1224-debug"><img src="https://avatars.githubusercontent.com/u/334267419?s=112" width="56" height="56" alt="longyanbo1224-debug" /><br /><sub>longyanbo1224-debug</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/0xnuu"><img src="https://avatars.githubusercontent.com/u/113989865?s=112" width="56" height="56" alt="0xnuu" /><br /><sub>0xnuu</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/21hbguo"><img src="https://avatars.githubusercontent.com/u/139569698?s=112" width="56" height="56" alt="21hbguo" /><br /><sub>21hbguo</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Akiiia"><img src="https://avatars.githubusercontent.com/u/74829345?s=112" width="56" height="56" alt="Akiiia" /><br /><sub>Akiiia</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/AkiraNyx"><img src="https://avatars.githubusercontent.com/u/176532870?s=112" width="56" height="56" alt="AkiraNyx" /><br /><sub>AkiraNyx</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ankepoipoi"><img src="https://avatars.githubusercontent.com/u/314255825?s=112" width="56" height="56" alt="ankepoipoi" /><br /><sub>ankepoipoi</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/cracer4869"><img src="https://avatars.githubusercontent.com/u/46320829?s=112" width="56" height="56" alt="cracer4869" /><br /><sub>cracer4869</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/djs11eee-png"><img src="https://avatars.githubusercontent.com/u/357155267?s=112" width="56" height="56" alt="djs11eee-png" /><br /><sub>djs11eee-png</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/dropcake333"><img src="https://avatars.githubusercontent.com/u/291205689?s=112" width="56" height="56" alt="dropcake333" /><br /><sub>dropcake333</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/fomaper"><img src="https://avatars.githubusercontent.com/u/38674512?s=112" width="56" height="56" alt="fomaper" /><br /><sub>fomaper</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Gaoshou101"><img src="https://avatars.githubusercontent.com/u/188431084?s=112" width="56" height="56" alt="Gaoshou101" /><br /><sub>Gaoshou101</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/itsgoodday"><img src="https://avatars.githubusercontent.com/u/300702050?s=112" width="56" height="56" alt="itsgoodday" /><br /><sub>itsgoodday</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Kilig1058674225"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="Kilig1058674225" /><br /><sub>Kilig1058674225</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/Legeo969"><img src="https://avatars.githubusercontent.com/u/79903511?s=112" width="56" height="56" alt="Legeo969" /><br /><sub>Legeo969</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/LinyiAIGC"><img src="https://avatars.githubusercontent.com/u/68159061?s=112" width="56" height="56" alt="LinyiAIGC" /><br /><sub>LinyiAIGC</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/lyufeng000"><img src="https://avatars.githubusercontent.com/u/168790556?s=112" width="56" height="56" alt="lyufeng000" /><br /><sub>lyufeng000</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Musan-34"><img src="https://avatars.githubusercontent.com/u/279201993?s=112" width="56" height="56" alt="Musan-34" /><br /><sub>Musan-34</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/nanirise"><img src="https://avatars.githubusercontent.com/u/222086913?s=112" width="56" height="56" alt="nanirise" /><br /><sub>nanirise</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/polang233"><img src="https://avatars.githubusercontent.com/u/104189797?s=112" width="56" height="56" alt="polang233" /><br /><sub>polang233</sub></a></td>
-  </tr>
-  <tr>
-    <td align="center" width="120"><a href="https://github.com/qianxuno"><img src="https://avatars.githubusercontent.com/u/179305118?s=112" width="56" height="56" alt="qianxuno" /><br /><sub>qianxuno</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/TLcmmmm"><img src="https://avatars.githubusercontent.com/u/167976723?s=112" width="56" height="56" alt="TLcmmmm" /><br /><sub>TLcmmmm</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/Tofu707"><img src="https://avatars.githubusercontent.com/u/178003727?s=112" width="56" height="56" alt="Tofu707" /><br /><sub>Tofu707</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
-    <td align="center" width="120"><a href="https://github.com/ZhizhenS"><img src="https://avatars.githubusercontent.com/u/290656878?s=112" width="56" height="56" alt="ZhizhenS" /><br /><sub>ZhizhenS</sub></a></td>
-  </tr>
-</table>
-<!-- CONTRIBUTORS:END -->
+---
 
-名单合并 GitHub 提交者与人工鸣谢记录，自动每日刷新并保留历史贡献者。头像顺序不代表贡献排名，也不将问题报告者误记为代码作者。
+## 参与
 
-### DSH Store 收录信息
+- 提 PR 前读 [`CONTRIBUTING.md`](./CONTRIBUTING.md)：`npm run ci` 必须全绿，四条硬约束不能破。
+- 参与即视为同意 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md)；讨论技术，不评价人。
+- 发现安全问题**不要开公开 Issue**，走 [`SECURITY.md`](./SECURITY.md) 里的私密渠道。
 
-DSH Store 申请必须填写 **Plugin path：`.`**，安装根目录的 `dsh-purge-community`；不要留空或选独立面板包。逐版本兼容声明已放入 manifest，未验证版本保持 `unknown`。元数据修正不等于市场已批准安装；[路径、兼容证据和收录边界](docs/DSH-STORE.md)。
+## 许可与署名
 
+本仓库是**源码公开（source-available）+ 非商用**项目，不是 OSI 定义下的开源软件：
 
-1.7.20 起新增 `excludeSessions`（按会话 id 排除注入）与 `layers`（按层关闭 main/boost/protocol），并在面板「提示词」页提供对应 UI；两者均为可选，不写则行为与之前逐字一致。详见 [按会话排除与按层关闭](docs/granular-injection.md)。
+| 范围 | 授权 |
+|---|---|
+| 上游 1.8.6 原样代码（面板、补丁表、`core.js` / `index.js` 原始实现） | MIT，见 [`LICENSE`](./LICENSE) |
+| 本 fork 新增部分（`lib/ios/**`、`bin/`、`scripts/`、`test/ios-*`、本文档） | MIT + 附加条款，见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)（中英对照，以中文为准） |
+
+新增部分**禁止任何商用与盈利**：不得出售、付费分发、用于营利产品、提供付费托管/SaaS、打包进商业软件或靠广告订阅获利；商用需取得书面许可。
+**禁止任何违法用途**：不得用于未授权访问或修改他人设备与数据、绕过授权校验、侵犯知识产权与隐私，或你所在地法律禁止的行为。
+
+上游代码的 MIT 授权不因附加条款而改变（这部分无法追加拿回），两者的冲突以上表为准。
+
+作者与贡献者署名保留在 [`NOTICE.md`](./NOTICE.md)、[`CONTRIBUTORS.md`](./CONTRIBUTORS.md) 与 `package.json` 的 `contributors` 字段。
+想参与改进先读 [`CONTRIBUTING.md`](./CONTRIBUTING.md)：`npm run ci` 全绿、四条硬约束不破，PR 才会被合并。
+
+仅用于你**自己拥有并获授权** 的本机环境。

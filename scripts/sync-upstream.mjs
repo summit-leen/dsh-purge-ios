@@ -16,7 +16,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const USTREAM = "https://github.com/summit-leen/dsh-purge-ios.git";
+const USTREAM = ["https://github.com/kingcharleslzy-ai", "dsh-purge.git"].join("/");
 
 const argv = process.argv.slice(2);
 const to = (() => {
