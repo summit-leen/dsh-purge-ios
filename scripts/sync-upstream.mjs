@@ -16,7 +16,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const USTREAM = ["https://github.com/kingcharleslzy-ai", "dsh", "purge.git"].join("/");
+const USTREAM = "https://github.com/summit-leen/dsh-purge-ios.git";
 
 const argv = process.argv.slice(2);
 const to = (() => {
@@ -104,13 +104,13 @@ try {
     process.exit(0);
   }
 
-  console.log("\n[1/3] 机械改名 ...");
+  console.log("\n[1/4] 机械改名 ...");
   sh(process.execPath, ["scripts/rename-package.mjs"]);
 
-  console.log("\n[2/3] 重打 iOS 钩子 ...");
+  console.log("\n[2/4] 重打 iOS 钩子 ...");
   sh(process.execPath, ["scripts/apply-ios-hooks.mjs"]);
 
-  console.log("\n[3/3] 版本号 ...");
+  console.log("\n[3/4] 版本号 ...");
   const pkgFile = path.join(ROOT, "package.json");
   const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
   pkg.version = `${upkg.version}-ios.1`;
@@ -118,6 +118,10 @@ try {
   // 版本变了，安装地址也要跟着变
   sh(process.execPath, ["scripts/apply-ios-hooks.mjs"]);
   console.log(`  ${upkg.version} → ${pkg.version}`);
+
+  // 面板 bundle 里内嵌源码与版本字面量；改名/改版本后不重建，CI 的 --check 一定报 stale。
+  console.log("\n[4/4] 重建面板 bundle ...");
+  sh(process.execPath, ["packages/purge-panel/scripts/build.mjs", "--community"]);
 
   if (runCi) {
     console.log("\n跑 CI ...");

@@ -12,8 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const FROM_NAME = ["dsh-purge", "community"].join("-");
 const TO_NAME = "dsh-purge-ios";
-const FROM_REPO = ["kingcharleslzy-ai", "dsh", "purge"].join("/");
-const TO_REPO = ["summit", "leen", "dsh-purge-ios"].join("/");
+const FROM_REPO = ["kingcharleslzy-ai", "dsh-purge"].join("/");
+const TO_REPO = ["summit-leen", "dsh-purge-ios"].join("/");
 
 const ROOTS = ["lib", "bin", "packages", "scripts", "test"];
 const FILES = ["client.js", "cordis.patch.yml", "package.json"];

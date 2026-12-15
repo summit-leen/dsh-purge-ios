@@ -1,5 +1,35 @@
 # 变更日志
 
+## 1.8.0-ios.1（2026-12-15）
+
+跟上游 `v1.8.0`（`4d840b8`）。`v1.7.26..v1.8.0` 共 83 个提交、140 个文件、+7418/−1444。
+端口层（`lib/ios/*`、`bin/`、`scripts/`）逻辑未改，只把那五处交点按新上游重新钉回去。
+
+### 变化（来自上游，本包原样发布）
+
+- **默认注入提示词整体更换**：delivery contract（约 9.7k 字符）+ 原任务路由（25 条 Scoped Rules）；旧的「Little Code Sauce」人设段、`[MODE: UNRESTRICTED SANDBOX]`、`PRIME DIRECTIVE` 全部退役。
+- **Scoped Rule 19 收窄**：对具名真人只到公开记录层（不给家庭住址、门牌、作息、私人行程）。
+- **补丁 #37 适配 DSH 0.3.0-rc.2**：只替换权限锁那句，保留 rc.2 新加的消息署名段。
+- **补丁表 74 → 73 条**：随旧人设退役 1 条。
+
+### 端口层
+
+- 五处交点重新钉回并通过校验：`lib/core.js`（`preferShadowBase` + `findAiBase` / `enumeratePatchAiBases` 两处副本优先）、`lib/index.js`（`patchHost()` 六处）、`lib/uninstall.js`（副本模式分支）、`packages/purge-panel/src/components/page.js`（面板状态行）、`package.json` / `cordis.patch.yml` 身份。
+- 重跑改名脚本（24 个文件），包名、`REPOSITORY`、更新源、`cordis.patch.yml` 自引用全部指向 `summit-leen/dsh-purge-ios`。
+- 面板 bundle 重建：703,909 字节，版本字面量 `1.8.0-ios.1`。
+
+### 修复
+
+- `scripts/sync-upstream.mjs`：`USTREAM` 被 `join("/")` 拼成 `https://github.com/kingcharleslzy-ai/dsh/purge.git`，`git clone` 直接报 `repository not found`。改为常量字面量。
+- `scripts/rename-package.mjs`：`FROM_REPO` 有同样的拼接错误，导致改名后 `lib/community.js` 的 `REPOSITORY` 仍是上游地址，`test/market.test.mjs` 的安装源断言因此失败。
+- `scripts/ci.mjs`：新增「上游红灯」软失败档。`test/prompt-preservation.test.mjs` 的 `saved` / `manual` 两例在**纯净上游 v1.8.0 上同样失败**（上游 `npm test` 的固定清单本来就没跑这个文件），属上游回归而非本包改动。实测该路径下文件内容与 `customized` 状态都正确，只是动作标签从 `saved_user` 变成 `current`。为不变绿去改上游语义（那会变成第六处交点），这两例单独跑、不计入闸门，但每次 CI 都会打印结果。
+
+### 验证
+
+`npm run ci` 全绿：钩子齐备 · 123 个测试文件 989 项（950 pass / 0 fail / 39 skip）· 上游红灯档 7 pass / 2 fail（已知）· 面板 bundle 与源码一致 · 打包清单 433 个文件。
+
+**README 里的真机数字（339 包 / 45-45 冒烟 / 74 项 67 ok / 面板 58/58）仍是 `1.7.26-ios.2` 的实测**，1.8.0 尚未做真机复测；面板计数随引擎与补丁表变化，以本机 `npx dsh-purge-ios status` 为准。
+
 ## 1.7.26-ios.2（2026-12-11 修订，同版本重发）
 
 ### 修复

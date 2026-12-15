@@ -18,11 +18,11 @@ This package mirrors the whole dependency scope into the profile first, then pat
 
 ![The Purge panel on an iOS host: 58/58 writes, 0 pending](./docs/assets/purge-panel.jpg)
 
-_DSH 0.2.2-rc.4 · plugin 1.7.26 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable_
+_DSH 0.2.2-rc.4 · plugin 1.7.26-ios.2 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable (real-device screenshot from 1.7.26; the 1.8.0 patch table has 73 entries)_
 
 Install: `npm pack` → install the tgz through DSH's plugin entry → fully quit and reopen the host. Uninstall `dsh-purge-community` first if present; the two cannot coexist.
 
-`DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.7.26 · this package 1.7.26-ios.2`
+`DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.8.0 · this package 1.8.0-ios.1`
 
 License: MIT upstream + non-commercial for the iOS additions, see [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md).
 
@@ -44,7 +44,7 @@ The panel then sits at `x/y applied, lots of pending` forever. The earlier appro
 
 A thin wrapper (depend on the community build, override only the read/write paths) is semantically cleaner but fails three ways on iOS: the device is usually offline so dependencies cannot be resolved; one package present in both `/opt` and the profile throws `prompt section ... already registered`, which can only be avoided by mirroring the whole scope; and leaving identity and update source alone means the two packages overwrite each other. Vendoring trades code size for offline usability and a single identity; the cost is running the sync script on each upstream release.
 
-This package is therefore a **porting layer**, not a replacement for the community build: all 74 patches, the matching engine, the panel and the updater stay upstream verbatim, with exactly five touch points. Boundaries, red lines, and "which layer owns this bug" are documented in [`docs/porting.md`](./docs/porting.md).
+This package is therefore a **porting layer**, not a replacement for the community build: all 73 patches, the matching engine, the panel and the updater stay upstream verbatim, with exactly five touch points. Boundaries, red lines, and "which layer owns this bug" are documented in [`docs/porting.md`](./docs/porting.md).
 
 ## Install
 
@@ -53,10 +53,13 @@ First make sure the community build is not installed. This package and `dsh-purg
 Install the local tarball through DSH's normal plugin install entry (`dsh.install.preferred` stays `tarball`):
 
 ```
-npm pack          # produces dsh-purge-ios-1.7.26-ios.2.tgz
+npm pack          # produces dsh-purge-ios-1.8.0-ios.1.tgz
 ```
 
 Then install that tgz the same way you install the community build. **Fully quit and reopen the host afterwards** — see the timeline below.
+
+> **Upgrading from 1.7.26-ios.x**: 1.8.0 replaces the default injected prompt (delivery contract + 25 Scoped Rules; the old "Little Code Sauce" persona is retired). An untouched `~/.dsh/prompt-inject.md` drifts to the new default automatically; an edited one counts as a user override and is kept as-is — delete the file and fully quit the host if you want the new default.
+
 
 ---
 
@@ -168,7 +171,7 @@ That is the whole difference from upstream — two source touch points:
 - `lib/core.js`: `findAiBase()` / `enumeratePatchAiBases()` look at the copy first;
 - `lib/index.js`: `patchHost()` replaces four `resolveInstance().host` call sites, and `apply()` hooks the lifecycle.
 
-Everything else is upstream 1.7.26 verbatim (panel, patch table, drill ground).
+Everything else is upstream 1.8.0 verbatim (panel, patch table, drill ground).
 
 ---
 
@@ -206,7 +209,7 @@ GitHub Actions is enabled: `.github/workflows/ios-ci.yml` runs two jobs — `tes
 
 ## Relationship to upstream
 
-- Upstream: [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) (community build, MIT). This package forks `v1.7.26`.
+- Upstream: [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) (community build, MIT). This package forks `v1.8.0`.
 - The package was renamed to `dsh-purge-ios` so it cannot silently overwrite the community build. The internal identity, install/update/repair paths were renamed with it.
 - The update source points at this repository. Upstream releases are followed with `scripts/sync-upstream.mjs`, not a plain merge.
 
@@ -228,7 +231,7 @@ This repository is **source-available and non-commercial** — not OSI open sour
 
 | Scope | License |
 |---|---|
-| Upstream 1.7.26 code as-is (panel, patch table, original `core.js` / `index.js`) | MIT, see [`LICENSE`](./LICENSE) |
+| Upstream 1.8.0 code as-is (panel, patch table, original `core.js` / `index.js`) | MIT, see [`LICENSE`](./LICENSE) |
 | Everything added by this fork (`lib/ios/**`, `bin/`, `scripts/`, `test/ios-*`, these docs) | MIT plus additional terms, see [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md) (Chinese text governs) |
 
 The added parts are **not licensed for any commercial or for-profit use**: no selling, no paid distribution, no use in for-profit products or internal production, no paid hosting / deployment / support / SaaS, no bundling into commercial software, hardware, paid apps or courses, and no monetization through ads, subscriptions or donations. Commercial use requires prior written permission.

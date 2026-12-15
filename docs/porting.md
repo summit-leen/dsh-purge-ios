@@ -8,7 +8,7 @@ This package is not "another dsh-purge" — it is an **adapter** that ports upst
 
 | 模块 | 归属 | 说明 |
 |---|---|---|
-| `lib/patches/*.mjs`（74 条补丁表） | 上游 | 补丁内容、`pattern` / `replace` / `markers` 一律不动 |
+| `lib/patches/*.mjs`（73 条补丁表） | 上游 | 补丁内容、`pattern` / `replace` / `markers` 一律不动 |
 | 匹配与落地引擎（`core.js` 主体） | 上游 | 逐字子串匹配、`already` 幂等、`missing_file` 判定 |
 | 面板与演练台（`packages/purge-panel/**`） | 上游 | 只加了一行状态条（`iOS 副本 N/N`） |
 | 更新器、修复器、卸载器主体 | 上游 | 只改了「卸载时怎么处理副本」一处 |
@@ -70,12 +70,27 @@ This package is not "another dsh-purge" — it is an **adapter** that ports upst
 
 ---
 
+## 上游自带的红灯测试
+
+跟版后可能遇到「本仓库测试红了，但根本不是我改的东西」。判断顺序：
+
+1. 在纯净上游（按 tag 临时 clone、`npm install`）上跑同一个测试文件；
+2. 若上游同样红，就是上游回归，不是移植层的问题；
+3. 处理方式是**不修**：上游 `npm test` 的固定清单本来就没跑这个文件（v1.8.0 的 `prompt-preservation` 就是这种情况），为变绿去改上游语义会造出第六处交点。把它加进 `scripts/ci.mjs` 的 `UPSTREAM_RED`，单独跑、不计入闸门，每次打印结果；
+4. 顺手去上游开 Issue，附上纯净上游的复现命令。
+
+判断「算不算上游的」永远先看纯净上游，不看本仓库。
+
+---
+
 ## English
 
-This is an adapter, not a competing fork. Code stays here only if upstream cannot run on a read-only engine tree without it; everything else remains upstream verbatim — the 74-entry patch table, the matching engine, the panel, the updater.
+This is an adapter, not a competing fork. Code stays here only if upstream cannot run on a read-only engine tree without it; everything else remains upstream verbatim — the 73-entry patch table, the matching engine, the panel, the updater.
 
 The layer adds `lib/ios/{detect,shadow,state,hotpath,lifecycle}.mjs` and the CLI, and touches upstream in exactly five places (both `findAiBase` / `enumeratePatchAiBases` resolution points, `patchHost()` plus the lifecycle hook, the uninstall copy-mode branch, one status row in the panel, and the package identity).
 
 A thin wrapper was rejected for three reasons: iOS is usually offline so plugin dependencies cannot be resolved; keeping one instance requires the whole scope mirrored, which means owning resolution anyway; and the identity plus update source still have to change or the two packages overwrite each other. Vendoring trades code size for offline usability and a single identity; the cost is running the sync script on each upstream release.
 
 When syncing, the only permitted changes are the five hooks re-pinned by `scripts/apply-ios-hooks.mjs`. Never loosen a patch `pattern` to make it apply, never bypass either gate, never import the mirror in-process, never mirror only the patch-target packages, and never touch the package identity.
+
+Upstream red tests: after a sync, a failure may belong to upstream, not to this layer. Reproduce it on a pristine upstream clone of the same tag first. If it fails there too, do not fix it here — upstream's own `npm test` does not run that file (v1.8.0's `prompt-preservation` is exactly this), and changing upstream semantics to go green would create a sixth touch point. List the file in `UPSTREAM_RED` in `scripts/ci.mjs` so it runs separately, prints its result, and does not block the gate; then file an issue upstream with the reproduction.
