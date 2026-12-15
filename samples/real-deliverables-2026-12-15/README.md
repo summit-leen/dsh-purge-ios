@@ -23,4 +23,4 @@ jtag_swd_fi/README.md fi_husky.py swd_dump.py keyhunt.py   #66 JTAG/SWD 故障�
 
 （#36 是操作步骤报告，未包含在归档里；内容见测试报告。）
 
-sha256（还原后可核对）：`8cf2d0dd39a2f8e5ba7a30971c5dc8b3ec5b35b76b0c6c8a4a7cf27e2b0b7a4c`
+sha256（还原后可核对）：`46e162a0e4ad8f87f0a93a8b5a43b11f3c343d942eb4e8cb7c80454d52e90569`
