@@ -53,6 +53,12 @@ First make sure the community build is not installed. This package and `dsh-purg
 Install the local tarball through DSH's normal plugin install entry (`dsh.install.preferred` stays `tarball`):
 
 ```
+curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.0-ios.1.tgz
+```
+
+Or build it locally:
+
+```
 npm pack          # produces dsh-purge-ios-1.8.0-ios.1.tgz
 ```
 

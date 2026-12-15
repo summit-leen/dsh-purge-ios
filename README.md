@@ -53,6 +53,12 @@ Error: Host backup failed (65 files); patch writes cancelled.
 用 DSH 的插件安装入口装本地 tgz（`package.json` 里 `dsh.install.preferred` 仍是 `tarball`）：
 
 ```
+curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.0-ios.1.tgz
+```
+
+或本地打包：
+
+```
 npm pack          # 产出 dsh-purge-ios-1.8.0-ios.1.tgz
 ```
 

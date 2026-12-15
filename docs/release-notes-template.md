@@ -7,7 +7,7 @@
 ## dsh-purge-ios <版本> — <一句话：这次修了什么>
 
 **适用 / Works with:** DSH `<版本>`（iOS 内嵌引擎）· profile `web`
-**上游基线 / Upstream base:** dsh-purge-community `1.7.26`
+**上游基线 / Upstream base:** dsh-purge-community `<上游 tag>`
 
 ### 装法 / Install
 
