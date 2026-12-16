@@ -18,9 +18,9 @@ This package mirrors the whole dependency scope into the profile first, then pat
 
 ![The Purge panel on an iOS host: 58/58 writes, 0 pending](./docs/assets/purge-panel.jpg)
 
-_DSH 0.2.2-rc.4 · plugin 1.7.26-ios.2 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable_
+_DSH 0.2.2-rc.4 · plugin 1.8.6 · 58/58 writes · 0 pending · 2 inactive · 13 not applicable_
 
-_Screenshot from a real device on `1.7.26-ios.2`; `1.8.9-ios.1` (upstream 1.8.9) reports the same numbers on device: **58/58** writes, **0** pending._
+_Screenshot from a real device on `1.8.6`: **58/58** writes, **0** pending, **13** not applicable._
 
 Install: `npm pack` → install the tgz through DSH's plugin entry → fully quit and reopen the host. Uninstall `dsh-purge-community` first if present; the two cannot coexist.
 
