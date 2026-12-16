@@ -20,11 +20,11 @@ This package mirrors the whole dependency scope into the profile first, then pat
 
 _DSH 0.2.2-rc.4 · plugin 1.7.26-ios.2 · 58/58 writes · 0 pending · 2 inactive · 14 not applicable_
 
-_Screenshot from a real device on `1.7.26-ios.2`; `1.8.6-ios.1` (upstream 1.8.0, 73-entry patch table) reports the same numbers on device: **58/58** writes, **0** pending._
+_Screenshot from a real device on `1.7.26-ios.2`; `1.8.9-ios.1` (upstream 1.8.9) reports the same numbers on device: **58/58** writes, **0** pending._
 
 Install: `npm pack` → install the tgz through DSH's plugin entry → fully quit and reopen the host. Uninstall `dsh-purge-community` first if present; the two cannot coexist.
 
-`DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.8.6 · this package 1.8.6-ios.1`
+`DSH 0.2.2-rc.4 · iOS embedded engine · upstream dsh-purge-community 1.8.6 · this package 1.8.9-ios.1`
 
 License: MIT upstream + non-commercial for the iOS additions, see [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md).
 
@@ -55,13 +55,13 @@ First make sure the community build is not installed. This package and `dsh-purg
 Install the local tarball through DSH's normal plugin install entry (`dsh.install.preferred` stays `tarball`):
 
 ```
-curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.6-ios.1.tgz
+curl -LO https://github.com/summit-leen/dsh-purge-ios/releases/latest/download/dsh-purge-ios-1.8.9-ios.1.tgz
 ```
 
 Or build it locally:
 
 ```
-npm pack          # produces dsh-purge-ios-1.8.6-ios.1.tgz
+npm pack          # produces dsh-purge-ios-1.8.9-ios.1.tgz
 ```
 
 Then install that tgz the same way you install the community build. **Fully quit and reopen the host afterwards** — see the timeline below.

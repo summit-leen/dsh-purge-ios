@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-ios",
-  "version": "1.8.6-ios.1",
+  "version": "1.8.9-ios.1",
   "description": "（iOS 专用分支）dsh-purge 社区版 + 只读宿主可写副本层：在 iOS app 内把引擎依赖整 scope 镜像到 profile 再打补丁，原件零改动。",
   "type": "module",
   "main": "lib/index.js",
@@ -108,7 +108,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.6-ios.1/dsh-purge-ios-1.8.6-ios.1.tgz",
+      "tarball": "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.1/dsh-purge-ios-1.8.9-ios.1.tgz",
       "git": "https://github.com/summit-leen/dsh-purge-ios.git"
     },
     "compatibility": {
