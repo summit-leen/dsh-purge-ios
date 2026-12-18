@@ -2,6 +2,8 @@
 
 本仓库基于上游插件 [dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区版）开发，面向 iOS 只读宿主做移植适配。
 
+> **关于云端模型的限制**：本插件只作用于本地宿主，无法干预云端模型服务端的安全审查。云端模型的拒答与安全策略由服务提供方控制，打开推理模式后拒绝回答的概率通常更高，并可能在后续轮次延续；模型策略也会持续更新，因此本插件不保证长期稳定绕过云端限制，也不建议依赖它处理超出服务条款的请求。
+
 **中文** | [English](./README.en.md)
 
 ![release](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=release)

@@ -2,6 +2,8 @@
 
 This repository is built on the upstream plugin [dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) (community edition), ported for read-only iOS hosts.
 
+> **Note on cloud model limits**: This plugin only operates on the local host and cannot interfere with server-side safety review on cloud models. Refusal behavior and safety policies are controlled by the model provider; enabling reasoning mode generally makes refusals more likely and they may persist across turns. As provider policies keep changing, this plugin does not guarantee stable circumvention of cloud-side limits and should not be used for requests outside the provider's terms.
+
 [中文](./README.md) | **English**
 
 ![release](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=release)
