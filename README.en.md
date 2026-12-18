@@ -8,6 +8,8 @@
 
 **Patching DSH on iOS and stuck at `Host backup failed`? This one package fixes it.**
 
+This repository is built on the upstream plugin [dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) (community edition), ported for read-only iOS hosts.
+
 Inside the iOS app the engine dependency tree is read-only, so the upstream plugin's Apply button fails wholesale while writing its backups, and the panel stays at `x/y applied` forever:
 
 ```
