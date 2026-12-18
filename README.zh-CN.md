@@ -1,5 +1,7 @@
 # dsh-purge-ios
 
+本仓库基于上游插件 [dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区版）开发，面向 iOS 只读宿主做移植适配。
+
 **中文** | [English](./README.en.md)
 
 ![release](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=release)
@@ -7,8 +9,6 @@
 ![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 
 **iOS 上给 DSH 打补丁卡在 `Host backup failed`？装这一个包就好。**
-
-本仓库基于上游插件 [dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)（社区版）开发，面向 iOS 只读宿主做移植适配。
 
 iOS app 里的引擎依赖树是只读的，上游插件的「应用」按钮在写备份那一步就整体失败，面板永远停在 `x/y applied`：
 
