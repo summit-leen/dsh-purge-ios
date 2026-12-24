@@ -2,6 +2,9 @@
 
 > 本插件仅支持 **Fish Pocket**。演练台和攻击包已移除。
 
+
+> **来源：** 本插件基于上游社区版 **[dsh-purge Community](https://github.com/kingcharleslzy-ai/dsh-purge)**（[`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge)）移植，当前同步自上游 **1.8.9**，仅针对 Fish Pocket 的 iOS 只读宿主做了可写副本层适配。原插件功能与版权归上游作者及贡献者所有。
+
 **专为 Fish Pocket（iOS 只读宿主）做的 dsh-purge 移植版：解决 `Host backup failed`，无需越狱，装完重启一次生效。**
 
 **1.8.9-ios.4** 正式版 · [下载安装包](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz) · [SHA256 校验清单](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/SHA256SUMS.txt) · [发行说明](./docs/releases/1.8.9-ios.4.md) · [English](./README.en.md)
@@ -10,7 +13,7 @@
 
 ## 为什么 iOS 上要用这个包
 
-| 场景 | 上游社区版 | 本包 |
+| 场景 | [上游社区版](https://github.com/kingcharleslzy-ai/dsh-purge) | 本包 |
 | --- | --- | --- |
 | 宿主引擎只读 | 直接写引擎树，常报 `EPERM` / `Host backup failed` | 先把整个依赖 scope 镜像到 profile 可写副本，`/opt` 原件零改动 |
 | App / 引擎升级 | 需要手工重新处理 | 启动自动检测指纹、缺包和就绪哨兵，按需重建 |

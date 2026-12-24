@@ -2,6 +2,9 @@
 
 > This plugin supports **Fish Pocket** only. The drill console and attack package have been removed.
 
+
+> **Source:** This plugin is ported from the upstream community edition **[dsh-purge Community](https://github.com/kingcharleslzy-ai/dsh-purge)** ([`kingcharleslzy-ai/dsh-purge`](https://github.com/kingcharleslzy-ai/dsh-purge)), currently synced to upstream **1.8.9**, with a writable-copy layer adapted for Fish Pocket's read-only iOS host. Original features and copyright belong to the upstream authors and contributors.
+
 **A dsh-purge port built for Fish Pocket (read-only iOS hosts): fixes `Host backup failed`, needs no jailbreak, and takes effect after one restart.**
 
 **1.8.9-ios.4** · [Download](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz) · [SHA256](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/SHA256SUMS.txt) · [Release notes](./docs/releases/1.8.9-ios.4.md) · [中文](./README.md)
@@ -10,7 +13,7 @@ The plugin creates a writable copy of a read-only DSH engine in the active profi
 
 ## Why this package on iOS
 
-| Scenario | Upstream community build | This package |
+| Scenario | [Upstream community build](https://github.com/kingcharleslzy-ai/dsh-purge) | This package |
 | --- | --- | --- |
 | Read-only host engine | Writes directly into the engine tree, often fails with `EPERM` / `Host backup failed` | Mirrors the whole dependency scope into a writable profile copy; `/opt` stays untouched |
 | App / engine upgrade | Requires manual cleanup | Startup checks fingerprint, missing packages and ready sentinel, rebuilding when needed |
