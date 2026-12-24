@@ -1,8 +1,8 @@
 # dsh-purge-ios
 
-Version **1.8.9-ios.2** is an iOS stability preview. It stages the read-only DSH engine in a writable profile, checks the staged packages and publishes a recovery journal before switching packages. The drill console, its skills and its tool installer are not included.
+Version **1.8.9-ios.3** is an iOS stability preview. It stages the read-only DSH engine in a writable profile, checks the staged packages and publishes a recovery journal before switching packages. The drill console, its skills and its tool installer are not included.
 
-Use a separate test profile. Back it up before upgrading. Download the [tarball](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.2/dsh-purge-ios-1.8.9-ios.2.tgz), verify the SHA256 digest and install it through DSH. Wait until the mirror is ready, then quit and reopen the host. Disk checks cannot verify a live session. This preview has not been tested on a physical iPhone.
+Use a separate test profile. Back it up before upgrading. Download the [tarball](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz), verify the SHA256 digest and install it through DSH. Wait until the mirror is ready, then quit and reopen the host. Disk checks cannot verify a live session. This preview has not been tested on a physical iPhone.
 
 The web panel offers diagnostics, repair and rollback. Manual rollback pauses automatic preparation. Run dsh-purge-ios sync to resume. Legacy mirrors lack ownership records. Rolling back a migrated profile may restore an older mirror.
 

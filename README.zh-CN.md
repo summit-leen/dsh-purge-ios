@@ -1,23 +1,23 @@
 # dsh-purge-ios
 
-当前版本 **1.8.9-ios.2** · 稳定性预发布版 · 适配 **DSH Desktop 0.2.2-rc.4** 系列的 iOS 内嵌引擎。此版本尚未真机验收。
+当前版本 **1.8.9-ios.3** · 稳定性预发布版 · 适配 **DSH Desktop 0.2.2-rc.4** 系列的 iOS 内嵌引擎。此版本尚未真机验收。
 
-[English](./README.en.md) · [发行说明](./docs/releases/1.8.9-ios.2.md) · [副本恢复](./docs/self-heal.md)
+[English](./README.en.md) · [发行说明](./docs/releases/1.8.9-ios.3.md) · [副本恢复](./docs/self-heal.md)
 
 插件基于上游 dsh-purge 社区版，给只读的宿主依赖创建可写副本。本版本只提供插件主功能和副本维护，不分发演练台和配套工具。仅用于自己拥有并获授权的本机环境，云端服务的行为仍由提供方决定。
 
 ## 推荐安装方法
 
 1. 备份测试 profile。若已安装社区版，先在 DSH 中卸载社区版。
-2. 下载[安装包](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.2/dsh-purge-ios-1.8.9-ios.2.tgz)和[校验清单](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.2/SHA256SUMS.txt)。核对文件摘要后在 DSH 的插件入口选择本地 tgz。
+2. 下载[安装包](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz)和[校验清单](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/SHA256SUMS.txt)。核对文件摘要后在 DSH 的插件入口选择本地 tgz。
 3. 首次启动在只读宿主上自动准备副本。网页面板显示“已写入，等待重启”后完全退出宿主再重新打开。请在真实会话中确认运行效果。
 
 使用 DSH CLI 时，将 <profile> 替换为已有配置名。
 ```sh
-dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.2/dsh-purge-ios-1.8.9-ios.2.tgz"
+dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz"
 ```
 
-辅助脚本在插件加载前执行，适用于已有 DSH 运行时的桌面或 Linux 环境。Windows 用 scripts/install.ps1，macOS 和 Linux 可[下载固定版 install.sh](https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.2/scripts/install.sh) 后检查内容并使用 --dry-run。脚本不修改全局 npm 源。历史安装边界见 issue #7。
+辅助脚本在插件加载前执行，适用于已有 DSH 运行时的桌面或 Linux 环境。Windows 用 scripts/install.ps1，macOS 和 Linux 可[下载固定版 install.sh](https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.3/scripts/install.sh) 后检查内容并使用 --dry-run。脚本不修改全局 npm 源。历史安装边界见 issue #7。
 
 ## 状态与恢复
 

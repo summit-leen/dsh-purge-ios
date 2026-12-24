@@ -47,12 +47,12 @@ try {
     [void](New-Item -ItemType Directory -Path $temporary)
     $bootstrap = Join-Path $temporary 'bootstrap-install.mjs'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.2/scripts/bootstrap-install.mjs' -OutFile $bootstrap
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.3/scripts/bootstrap-install.mjs' -OutFile $bootstrap
     $env:ELECTRON_RUN_AS_NODE = '1'
     if ($DshHome) { $env:DSH_HOME = $DshHome }
     $arguments = @($bootstrap)
     if ($Profile) { $arguments += "--profile=$Profile" }
-    if (-not $Version) { $Version = "1.8.9-ios.2" }
+    if (-not $Version) { $Version = "1.8.9-ios.3" }
     $arguments += "--version=$Version"
     if ($DryRun) { $arguments += '--dry-run' }
     $standardOutput = Join-Path $temporary 'stdout.log'

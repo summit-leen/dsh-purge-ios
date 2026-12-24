@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { sync, rollback, check, lightStatus } from "../lib/ios/shadow.mjs";
 import { readState, acquireLock, releaseLock, stateDir, READY_SENTINEL } from "../lib/ios/state.mjs";
 import { describeShadow, preferShadowBase } from "../lib/ios/hotpath.mjs";
@@ -284,4 +285,121 @@ test("old state with no ownership manifest cannot delete previously installed pa
   );
   assert.equal(rollback({ home: f.home }).ok, false);
   assert.ok(fs.existsSync(path.join(f.scope, "target")));
+});
+
+function dependency(nm, name, version) {
+  const root = path.join(nm, name);
+  write(path.join(root, "package.json"), JSON.stringify({ name, version, main: "index.js" }));
+  write(path.join(root, "index.js"), "module.exports = " + JSON.stringify(version));
+  return root;
+}
+
+for (const privateFirst of [true, false]) {
+  test("private and shared versions survive sync, private first = " + privateFirst, async (t) => {
+    const f = fixture(t);
+    const other = path.join(f.engine, "@deepseek-ai/other");
+    dependency(f.engine, "zod", "4.6.7");
+    dependency(path.join(f.target, "node_modules"), "zod", "4.6.6");
+    const original = dependency(path.join(f.scope, "node_modules"), "zod", "3.0.0");
+    for (const dir of [f.target, other]) write(path.join(dir, "lib/index.js"), 'import "zod";');
+    const opts = { ...f.opts, targetsOverride: privateFirst ? [f.target, other] : [other, f.target] };
+    const result = await sync(opts);
+    assert.equal(result.code, 0, result.lines.join("\n"));
+    assert.equal(result.state.gate.deps.checked, 2);
+    for (const [name, expected] of [["target", "4.6.6"], ["other", "4.6.7"]]) {
+      const req = createRequire(path.join(f.scope, name, "lib/index.js"));
+      assert.equal(req("zod"), expected);
+    }
+    assert.equal(result.state.manifest.some((row) => row.rel.includes("/.v-")), false);
+    assert.equal(check({ home: f.home }).code, 0);
+    assert.equal(rollback({ home: f.home }).ok, true);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(original, "package.json"))).version, "3.0.0");
+  });
+}
+
+test("read-only source files stay intact and their staged copies allow writes", {
+  skip: process.platform === "win32",
+}, async (t) => {
+  const f = fixture(t);
+  const lib = path.join(f.target, "lib");
+  const src = path.join(lib, "index.js");
+  fs.chmodSync(src, 0o444);
+  fs.chmodSync(lib, 0o555);
+  try {
+    f.mode("write");
+    const result = await sync(f.opts);
+    assert.equal(result.code, 0, result.lines.join("\n"));
+    assert.equal(fs.readFileSync(src, "utf8"), "export default 1;");
+    assert.equal(fs.statSync(src).mode & 0o777, 0o444);
+    assert.equal(fs.statSync(lib).mode & 0o777, 0o555);
+    const dest = path.join(f.scope, "target/lib/index.js");
+    assert.equal(fs.readFileSync(dest, "utf8"), "export default 2;");
+    assert.ok(fs.statSync(dest).mode & 0o200);
+    assert.equal(rollback({ home: f.home }).ok, true);
+  } finally {
+    fs.chmodSync(lib, 0o755);
+  }
+});
+
+test("legacy failed sync cleans read-only stage directories without following symlinks", {
+  skip: process.platform === "win32",
+}, async (t) => {
+  const f = fixture(t);
+  const id = "01900000-0000-4000-8000-000000000001";
+  const journal = path.join(stateDir(f.home), "transaction.json");
+  const stage = path.join(f.nm, ".dsh-purge-ios-" + id);
+  const old = path.join(stage, "node_modules/@deepseek-ai/target/lib");
+  write(journal, JSON.stringify({ id, profile: "web", phase: "building", ops: [] }));
+  write(path.join(old, "file"), "old");
+  fs.symlinkSync(f.target, path.join(old, "link"), "dir");
+  fs.chmodSync(f.target, 0o555);
+  fs.chmodSync(old, 0o555);
+  try {
+    const result = await sync(f.opts);
+    assert.equal(result.code, 0, result.lines.join("\n"));
+    assert.equal(fs.existsSync(stage), false);
+    assert.equal(fs.existsSync(journal), false);
+    assert.equal(fs.statSync(f.target).mode & 0o777, 0o555);
+    assert.ok(fs.existsSync(path.join(f.target, "lib/index.js")));
+  } finally {
+    fs.chmodSync(f.target, 0o755);
+    if (fs.existsSync(old)) fs.chmodSync(old, 0o755);
+  }
+});
+
+test("check detects private dependency damage and engine-only upgrades", async (t) => {
+  const f = fixture(t);
+  const other = path.join(f.engine, "@deepseek-ai/other");
+  const name = "@demo/shared";
+  dependency(f.engine, name, "2.0.0");
+  dependency(path.join(f.target, "node_modules"), name, "1.0.0");
+  for (const dir of [other, f.target]) write(path.join(dir, "lib/index.js"), 'import "@demo/shared";');
+  const opts = { ...f.opts, targetsOverride: [f.target, other] };
+  assert.equal((await sync(opts)).code, 0);
+  assert.equal(check({ home: f.home }).code, 0);
+  fs.unlinkSync(path.join(f.scope, "target/node_modules/@demo/shared/package.json"));
+  assert.equal(check({ home: f.home }).code, 1);
+  assert.equal((await sync(opts)).code, 0);
+  assert.equal(check({ home: f.home }).code, 0);
+  dependency(f.engine, name, "2.0.1");
+  assert.equal(check({ home: f.home }).code, 1);
+  assert.equal((await sync(opts)).code, 0);
+  assert.equal(check({ home: f.home }).code, 0);
+});
+
+test("upgrading resets old failure counts without lifting a manual rollback pause", async (t) => {
+  const f = fixture(t);
+  const health = path.join(stateDir(f.home), "health.json");
+  write(health, JSON.stringify({ code: 4, at: Date.now(), failures: 3 }));
+  f.mode("throw");
+  assert.equal((await sync(f.opts)).ok, false);
+  const failure = JSON.parse(fs.readFileSync(health));
+  assert.equal(failure.failures, 1);
+  assert.equal(failure.version, version);
+  write(health, JSON.stringify({ ...failure, failures: 3 }));
+  assert.equal((await ensure({ home: f.home })).reason, "retry-limit");
+  write(health, JSON.stringify({ ...failure, failures: 3, version: "old" }));
+  assert.notEqual((await ensure({ home: f.home })).reason, "retry-limit");
+  write(health, JSON.stringify({ paused: true, at: Date.now() }));
+  assert.equal((await ensure({ home: f.home })).reason, "rolled-back");
 });
