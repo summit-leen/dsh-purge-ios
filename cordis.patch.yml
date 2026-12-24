@@ -1,6 +1,6 @@
 # dsh-purge bundle patch
 #
-# 清洗 + 演练台都在本插件内（lib/redteam、presets/redteam、skills/redteam）。
+# iOS 稳定性预发布版。演练台子入口仅为旧配置保留，默认停用。
 # 只装 dsh-purge，不外接、不 link 其它红队包。
 
 # 关掉旧的独立红队包行（若用户以前装过 dsh-redteam-mode）
@@ -54,20 +54,23 @@
         capabilityProtocol: true
         hooksDenyBypass: true
 
-    # 演练台：预设 + 技能落地（本插件 lib/redteam）
+    # 兼容旧配置
     - id: dsh-purge-redteam
       name: dsh-purge-ios/redteam
+      disabled: true
 
     # 自带 agent 预设：unrestricted（无限制模式）
     - id: dsh-purge-presets
       name: dsh-purge-ios/presets-plugin
 
-    # 演练台事实库（SQLite），数据在 $DSH_HOME/redteam
+    # 兼容旧配置
     - id: dsh-purge-redteam-store
       name: dsh-purge-ios/redteam/store
+      disabled: true
       config:
         root: !!js dshHomePath('redteam')
 
-    # 演练台 HTTP 桥 POST /redteam/api
+    # 兼容旧配置
     - id: dsh-purge-redteam-ui
       name: dsh-purge-ios/redteam/ui
+      disabled: true

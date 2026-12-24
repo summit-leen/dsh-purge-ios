@@ -83,9 +83,9 @@ test('every registered management route rejects anonymous requests before body o
   assert.deepEqual(f.counters(),{bodyReads:0,businessReads:0});
 });
 
-test('aliases and the independent redteam loopback path cannot bypass owner admission',async t=>{
+test('aliases cannot bypass owner admission',async t=>{
   const f=fixture(t);
-  for(const path of ['/dsh-purge/skills','/dsh-purge/skill','/dsh-purge/rules','/redteam/api']){
+  for(const path of ['/dsh-purge/skills','/dsh-purge/skill','/dsh-purge/rules']){
     for(const headers of [
       {origin:'http://192.168.1.50:43120','sec-fetch-site':'same-origin'},
       {host:'localhost:43120'},
@@ -122,10 +122,7 @@ test('authenticated controls retain original dispatch and resolve replacement se
     assert.equal((await f.call(path,{method:'PUT'})).status,405);
   }
   const before=readdirSync(f.home);
-  const redteam=await f.call('/redteam/api',{unreadable:false,body:{op:'platformEnvAdaptStatus'}});
-  assert.equal(redteam.status,200);
-  assert.equal(JSON.parse(redteam.body).ok,true);
-  assert.ok(f.counters().businessReads>0);
+  assert.equal(f.routes.has("/redteam/api"),false);
   assert.deepEqual(readdirSync(f.home),before,'read-only fixture creates no state');
   f.setConnection(undefined);
   assert.equal((await f.call('/dsh-purge/apply',{method:'GET'})).status,503);
@@ -264,7 +261,7 @@ test('overlapping host writes are rejected after admission and a failed Apply re
   const res=response();
   const pending=f.routes.get(path).handler(req,res);
   try {
-    for(const url of [path,'/dsh-purge/revert','/dsh-purge/uninstall']){
+    for(const url of [path,'/dsh-purge/revert','/dsh-purge/uninstall','/dsh-purge/ios']){
       const busy=await f.call(url);
       assert.equal(busy.status,409);
       assert.equal(JSON.parse(busy.body).code,'host_busy');
@@ -295,33 +292,9 @@ test('owner restart on Web reports a running task before restart preparation',as
   assert.match(body.error,/任务完成/);
 });
 
-test('the separate UI primes delayed owner injection before serving its first request',async()=>{
-  let resolve,route;
-  installRedteam({
-    redteam:{}, __dshpEnvAdaptPreStep:true,
-    webServer:{register(spec){route=spec;}},
-    effect(callback){callback();},
-    inject(names,callback){
-      assert.deepEqual(names,['connection','connection.authentication']);
-      resolve=callback;
-    },
-  });
-  assert.equal(route.path,'/redteam/api');
-  assert.equal(typeof resolve,'function');
-  const request=async()=>{
-    const res=response();
-    await route.handler({method:'GET',headers:{}},res);
-    return res.status;
-  };
-  let decision=owner();
-  const dispose=resolve({connection:{admit:()=>decision}});
-  assert.equal(await request(),405);
-  decision={rejection:401};
-  assert.equal(await request(),401);
-  decision={peer:{principal:{kind:'operator'}}};
-  assert.equal(await request(),403);
-  dispose();
-  assert.equal(await request(),503);
+test("the iOS preview exposes no drill management endpoint", t => {
+  const f=fixture(t,{admit:owner});
+  assert.equal(f.routes.has("/redteam/api"),false);
 });
 
 test('runtime recovery requires explicit confirmation and cannot be started from Web',async t=>{
@@ -332,4 +305,13 @@ test('runtime recovery requires explicit confirmation and cannot be started from
   const res=await f.call(url,{headers:{'x-purge-repair':'confirm'},body:{version:'0.3.0-rc.2',resources:'ignored'},unreadable:false});
   assert.equal(res.status,409);
   assert.equal(JSON.parse(res.body).ok,false);
+});
+
+test("mirror mutations require confirmation, ignore supplied paths and reject unknown operations",async t=>{
+  const f=fixture(t,{admit:owner});
+  const url="/dsh-purge/ios";
+  assert.equal((await f.call(url,{method:"GET"})).status,200);
+  assert.equal((await f.call(url)).status,400);
+  const res=await f.call(url,{headers:{"x-purge-ios":"confirm"},unreadable:false,body:{op:"other",home:"unused"}});
+  assert.equal(res.status,400);
 });

@@ -315,11 +315,9 @@ test("a preset that mounts its own tools row gets one native executor in that sc
   assert.deepEqual(ensureToolExecutor({ plugins: [tools] }, path.join(missing, "package.json")), { plugins: [tools] });
 });
 
-test("redteam entry imports every preset-compat helper it calls", async () => {
-  const source = await fs.promises.readFile(new URL("../lib/redteam/index.js", import.meta.url), "utf8");
-  const imported = source.match(/import \{([^}]+)\} from ['"]\.\.\/preset-compat\.js['"]/);
-  assert(imported, "preset-compat import present");
-  for (const name of ["adaptListAgents", "ensureToolExecutor", "migratePresetDefinition", "registerPresetDefinitions", "backupPresetMigration"]) {
-    assert.match(imported[1], new RegExp(`(^|,)\\s*${name}\\s*(,|$)`), `${name} imported`);
+test("legacy subpaths have no effects in the iOS preview", async () => {
+  for (const file of ["index", "store", "tools", "ui"]) {
+    const mod = await import("../lib/redteam/" + file + ".js");
+    assert.equal(mod.apply(Object.freeze({})), undefined);
   }
 });

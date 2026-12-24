@@ -9,7 +9,7 @@ const { buildSync } = require("esbuild");
 const code = buildSync({
   stdin: {
     contents:
-      'export * from "./src/api/client.js"; export {setTranslate,zh} from "./src/shared/locale.js"; export { StatusStrip, VersionNotice } from "./src/components/page.js"; export { PurgifySection } from "./src/components/settings-form.js"; export {tallyPatches,patchGroupCounts,patchRowsAll,PatchGroups,PatchHealth} from "./src/components/patch-status.js";',
+      'export { IosMirror } from "./src/components/ios-mirror.js"; export * from "./src/api/client.js"; export {setTranslate,zh} from "./src/shared/locale.js"; export { StatusStrip, VersionNotice } from "./src/components/page.js"; export { PurgifySection } from "./src/components/settings-form.js"; export {tallyPatches,patchGroupCounts,patchRowsAll,PatchGroups,PatchHealth} from "./src/components/patch-status.js";',
     resolveDir: path.join(__dirname, ".."),
   },
   bundle: true,
@@ -574,4 +574,19 @@ test("#452 distinguishes a partial update from a mismatched component", () => {
   ]);
   assert.match(bad, /incomplete component/);
   assert.doesNotMatch(bad, /宿主版本不匹配/);
+});
+
+test("iOS mirror is hidden on writable hosts, distinguishes restart from failure and never exports a path", () => {
+  const { IosMirror } = harness();
+  const render = ios => renderToStaticMarkup(React.createElement(IosMirror, {info: {ios}}));
+  assert.equal(render({engineReadOnly:false,mode:"direct"}),"");
+  const ios={engineReadOnly:true,mode:"shadow",phase:"restart-pending",copied:3,total:3,
+    degraded:true,bytes:2*1024*1024,base:"private-path"};
+  const pending=render(ios);
+  assert.match(pending,/等待重启/);
+  assert.match(pending,/仅静态检查/);
+  assert.match(pending,/2.0 MB/);
+  assert.doesNotMatch(pending,/private-path|已加载/);
+  assert.match(render({...ios, phase:"failed"}),/上次同步失败/);
+  assert.match(render({...ios, phase:"stale",reason:"incomplete"}),/文件不完整/);
 });

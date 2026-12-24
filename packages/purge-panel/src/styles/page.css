@@ -1308,3 +1308,25 @@
   color: var(--dshpp-mute);
   letter-spacing: 0.01em;
 }
+
+.dshpp-mirror {
+  border: 1px solid var(--dshpp-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 10px 0 16px;
+  background: var(--dshpp-bg);
+}
+.dshpp-mirror-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-variant-numeric: tabular-nums;
+}
+.dshpp-mirror-row + .dshpp-mirror-row, .dshpp-mirror p { margin: 8px 0 0; }
+.dshpp-mirror-row:first-child { justify-content: space-between; }
+.dshpp-mirror [data-phase] { color: var(--dshpp-warn); }
+.dshpp-mirror [data-phase="failed"] { color: var(--dshpp-bad); }
+.dshpp-mirror [data-phase="active"] { color: var(--dshpp-ok); }
+.dshpp-mirror p, .dshpp-mirror-row:nth-child(2) { color: var(--dshpp-mute); font-size: 13px; }
+.dshpp-mirror-row .dshpp-btn { min-height: 40px; margin-top: 4px; flex: 1 0 auto; }

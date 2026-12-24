@@ -14,7 +14,6 @@
 
 import * as shadow from "../lib/ios/shadow.mjs";
 import * as detect from "../lib/ios/detect.mjs";
-import { describeShadow } from "../lib/ios/hotpath.mjs";
 import * as boost from "../lib/ios/boost.mjs";
 
 const argv = process.argv.slice(2);
@@ -49,7 +48,7 @@ function retryLine() {
 
 function printStatus(st) {
   const s = st.state;
-  const d = describeShadow(home);
+  const d = st.hotpath;
   const ready = Boolean(d.ready && s && s.complete);
   const head = [st.plugin + " " + st.version, st.profile ? "profile " + st.profile : "profile 未找到",
     st.engine ? (st.readOnly ? "引擎只读" : "引擎可写") : "引擎未找到"];
@@ -92,17 +91,9 @@ async function main() {
     case "check": {
       // check 必须和热路径同一套判据：state 完整、哨兵在、引擎指纹一致。
       // 只看 state.complete 会在「副本被删了几个包」或「缺哨兵」时报 0，与运行期不一致。
-      const ready = describeShadow(home);
-      if (json) {
-        const st = shadow.status({ home });
-        process.stdout.write(JSON.stringify({ ...st, hotpath: ready }, null, 2) + "\n");
-        return ready.ready ? 0 : 1;
-      }
-      const res = shadow.check({ home, log });
-      if (res.code === 0 && !ready.ready) {
-        log(`热路径未启用（${ready.notReadyReason}）：副本存在但不可当真，重跑 sync`);
-        return 1;
-      }
+      const st = shadow.status({home});
+      const res = shadow.check({home,log,snapshot:st});
+      if (json) process.stdout.write(JSON.stringify({...st,ok:res.ok,code:res.code},null,2)+"\n");
       return res.code;
     }
     case "sync": {
@@ -113,7 +104,7 @@ async function main() {
     case "rollback": {
       const rep = shadow.rollback({ home, log });
       if (json) process.stdout.write(JSON.stringify(rep, null, 2) + "\n");
-      return 0;
+      return rep.ok ? 0 : 3;
     }
     case "boost": {
       if (flags.has("--on")) boost.writeBoost({ enabled: true }, home);
@@ -139,7 +130,7 @@ async function main() {
     case "doctor": {
       const st = shadow.status({ home });
       const payload = {
-        ...st, hotpath: describeShadow(home), boost: boost.summary(home),
+        ...st, boost: boost.summary(home),
         node: process.version, platform: process.platform,
       };
       process.stdout.write(JSON.stringify(payload, null, 2) + "\n");

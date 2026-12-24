@@ -108,7 +108,15 @@ test("injectPosition=both registers head and tail with the same text", () => {
   });
 });
 
-test("boost order can be pinned for A/B runs", async () => {
+test("boost order can be pinned for A/B runs", async t => {
+  // The test must not depend on the user's preferences or on an initialized real profile.
+  const home=fs.mkdtempSync(path.join(os.tmpdir(),"purge-order-"));
+  const prior=process.env.DSH_HOME;
+  process.env.DSH_HOME=home;
+  t.after(()=>{
+    if (prior===undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME=prior;
+    fs.rmSync(home,{recursive:true,force:true});
+  });
   const prev = process.env.PURGE_BOOST_ORDER;
   process.env.PURGE_BOOST_ORDER = "-50000";
   try {

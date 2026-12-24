@@ -134,7 +134,8 @@ test("downloaded Linux wrapper waits for bootstrap and cleans temporary files on
   const env = { ...process.env, PATH: bin + path.delimiter + process.env.PATH, DSH_APP: "", DSH_NODE: process.execPath, PURGE_DSH_CLI: f.cli, PURGE_VERSION: "", TMPDIR: f.tmp, PURGE_TEST_RECORD: record, PURGE_TEST_BOOTSTRAP: source };
   await exec("/bin/sh", [script, "--dry-run"], { env });
   let result = JSON.parse(fs.readFileSync(record, "utf8"));
-  assert.deepEqual(result.args, ["--dry-run"]);
+  const {version} = JSON.parse(fs.readFileSync("package.json","utf8"));
+  assert.deepEqual(result.args, ["--version="+version, "--dry-run"]);
   assert(!fs.existsSync(path.dirname(result.entry)), "download cleaned after bootstrap finishes");
   await assert.rejects(exec("/bin/sh", [script], { env: { ...env, PURGE_TEST_EXIT: "23" } }), e => e.code === 23);
   result = JSON.parse(fs.readFileSync(record, "utf8"));

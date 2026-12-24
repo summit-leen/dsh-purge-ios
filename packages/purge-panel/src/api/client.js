@@ -79,6 +79,7 @@ export function apiUrl(p, context = {}) {
 export function apiTimeoutMs(p, init) {
   const path = String(p || "");
   const method = String((init && init.method) || "GET").toUpperCase();
+  if (path.indexOf("/dsh-purge/ios") !== -1) return method === "POST" ? 600000 : 60000;
   if (path.indexOf("/dsh-purge/community") !== -1)
     return method === "POST" ? 600000 : 20000;
   if (path.indexOf("/dsh-purge/update") !== -1)

@@ -56,6 +56,7 @@ esac
   echo 'Runtime not found. Linux CLI: set DSH_NODE; Desktop: set DSH_APP to the executable (.app on macOS).' >&2; exit 1;
 }
 export PURGE_INSTALL_MODE
+case " $* " in *" --archive="*|*" --version="*) ;; *) PURGE_VERSION="${PURGE_VERSION:-1.8.9-ios.2}" ;; esac
 # A checkout uses the reviewed sibling bootstrap, including for offline installs.
 BOOTSTRAP="$(dirname "$0")/bootstrap-install.mjs"
 if [ -f "$BOOTSTRAP" ]; then
@@ -67,6 +68,6 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/purge-bootstrap.XXXXXX")
 trap 'rm -rf "$TMP"' 0
 trap 'exit 130' INT
 trap 'exit 143' TERM
-curl -fsSL --connect-timeout 20 --max-time 90 https://raw.githubusercontent.com/kingcharleslzy-ai/dsh-purge/master/scripts/bootstrap-install.mjs -o "$TMP/bootstrap-install.mjs"
+curl -fsSL --connect-timeout 20 --max-time 90 https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.2/scripts/bootstrap-install.mjs -o "$TMP/bootstrap-install.mjs"
 if [ -n "${PURGE_VERSION:-}" ]; then set -- "--version=$PURGE_VERSION" "$@"; fi
 ELECTRON_RUN_AS_NODE=1 "$RUNTIME" "$TMP/bootstrap-install.mjs" "$@"

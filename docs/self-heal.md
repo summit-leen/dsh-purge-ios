@@ -1,44 +1,29 @@
-# 自愈规则（v-ios.2 之后）
+# iOS 副本恢复
 
-这个文件说明副本「什么时候算可用」以及「坏了怎么自己修」。
+适用于 1.8.9-ios.2 预发布版。副本保存在插件所在 profile 的 node_modules。插件的清单、事务、原始包备份和诊断信息在 $DSH_HOME/dsh-purge-ios 下。
 
-## 三件凭据
+## 启动与修复
 
-副本要被当成宿主根，必须同时满足：
+| 观察结果 | 处理方式 |
+|---|---|
+| 引擎可写 | 保持宿主原有流程 |
+| 找不到对应 profile，或已有副本属于其他 profile | 保持磁盘内容，不跨 profile 移动 |
+| 缺失包、入口或就绪标记 | 暂存副本，重新检查，再提交 |
+| 插件版本、引擎路径或指纹变化 | 重新构建整套副本，保留旧目录到提交阶段 |
+| 同步被打断 | 下一次取得维护锁后按 transaction.json 恢复，再运行新操作 |
+| 一小时内上次失败且累计连续失败至少三次 | 暂缓自动修复，仍可手动同步 |
+| 手动回滚 | 停止自动创建，直至用户选择修复或手动 sync |
+| autoPrepare 关闭 | 只报告，不触发自动同步或清理 |
 
-1. `state.json` 的 `complete === true`（整 scope 铺完 + 两道闸门都过才会写）；
-2. 副本根目录里有就绪哨兵 `.ios-shadow-ready`（`sync` 成功时写，随副本一起被删）；
-3. `state.engineFingerprint` 与当前引擎的指纹一致（app / 引擎升级后旧副本立即失效）。
+每次检查校验目录、包标识和版本、已记录的入口是否存在、提交代号及引擎指纹。不会逐字节复算全部文件。同版本的任意正文篡改不一定能检测到。副本可供下次启动使用，不等于当前会话已加载。子进程不可用时，面板标注“仅静态检查”。
 
-热路径 `preferShadowBase()` 每次进程只做这三件便宜判断，任何一条不满足就回落到 `/opt`。
+## 如何排查
 
-## 启动时的自愈矩阵
+1. 打开网页面板，点“重新检测”。若仍有问题，导出脱敏诊断。命令行可运行 dsh-purge-ios check --json。
+2. 确认磁盘空间足够，并关闭其他维护任务。点击“修复副本”或在同一 profile 执行 dsh-purge-ios sync。
+3. 成功后完全退出再打开。若宿主在加载插件前就退出，启动自愈无法运行，需在相同环境使用插件 CLI 恢复。
+4. 回滚使用 dsh-purge-ios rollback。请勿手动删除 originals、state.json 或 transaction.json。旧版没有归属清单时不猜测删除对象。
 
-| 现象 | 判定 | 行为 |
-|---|---|---|
-| 没有 state | `no-state` | 铺整 scope |
-| 副本目录被删 | `missing-dir` | 铺整 scope |
-| 哨兵被删 / 拷到一半 | `no-sentinel` | 重铺（只补缺的包） |
-| 少了几个包 | `packages.missing > 0` | 重铺（只补缺的包） |
-| 引擎指纹变了 | `stale-fingerprint` | **先 rollback 再铺**（避免旧版本包留在副本里） |
-| 一切正常 | `ok` | 只把 `phase` 翻成 `active` |
+## 存储
 
-`autoPrepare: false` 时以上全部降级为 `report-only`，只报告不落盘。
-
-## 为什么不能「原地覆盖」旧副本
-
-引擎升级后，副本里是旧版本的包；直接 `sync` 会因为「目标已存在」而跳过它们，最后得到一个新旧混合的树。所以指纹变化走的是 `rollback → sync`，而不是 `sync`。
-
-## 自测方法
-
-```bash
-D=$DSH_HOME/profiles/web/node_modules/@deepseek-ai
-
-mv $D/dsh-tool-fs /tmp/x          # 少一个包
-npx dsh-purge-ios check           # 期望 1，并提示 no-sentinel / 缺包
-npx dsh-purge-ios sync            # 期望只补这 1 个包
-
-rm $D/.ios-shadow-ready           # 删哨兵
-npx dsh-purge-ios status          # 期望「热路径 未启用（no-sentinel）」
-npx dsh-purge-ios check           # 期望 1
-```
+面板显示上次提交时记录的副本文件大小，不含暂存、备份和文件系统开销。构建期间需容纳旧副本和新内容。下一次宿主启动验证通过后清理上一代临时备份。profile 原有同名包保留至回滚，不作为缓存清理。

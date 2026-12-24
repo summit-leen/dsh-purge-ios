@@ -1,8 +1,6 @@
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import { h, react } from "./shared/react.js";
 import { PURGE_CSS } from "./styles/index.js";
-import { useDock, startGrantSync } from "./state/dock.js";
-import { AuthGate } from "./components/auth.js";
 import { NS, setTranslate, zh, en } from "./shared/locale.js";
 import { PurgePage } from "./components/page.js";
 // Sidebar rows are single-colour icons that follow the label colour, so the row
@@ -15,7 +13,6 @@ import { bindPresetMenu } from "./state/preset-menu.js";
 import { installLegacyVisibility } from "./state/legacy-visibility.js";
 import { installRewindDraftSync } from "./components/rewind.js";
 import { WelcomeNotice } from "./components/welcome.js";
-import { EnvAdaptSendGate } from "./components/env-gate.js";
 
 export const name = __COMMUNITY__ ? "dsh-purge-ios" : "dsh-purge-panel";
 
@@ -95,7 +92,6 @@ function DetailSettings({ view } = {}) {
 }
 
 export function PanelOverlays() {
-  const st = useDock();
   const compact = useCompactNotice();
   return h(
     react.Fragment,
@@ -108,8 +104,6 @@ export function PanelOverlays() {
             ? "https://github.com/summit-leen/dsh-purge-ios"
             : undefined,
         }),
-    h(EnvAdaptSendGate),
-    st.authOpen ? h(AuthGate, { pending: st.pending }) : null,
   );
 }
 
@@ -124,7 +118,6 @@ export function apply(ctx) {
       "preset menu aliases",
     ),
   );
-  ctx.effect(startGrantSync, "panel grant sync");
   // Legacy API callers can still restore a composer draft. This slot renders nothing.
   ctx.inject(["sessions", "uiWorkspace", "conversation"], (host) =>
     installRewindDraftSync(host),
