@@ -1,5 +1,9 @@
 # dsh-purge-ios
 
+[![Plugin](https://img.shields.io/badge/plugin-dsh--purge--ios-blue)](https://github.com/summit-leen/dsh-purge-ios)
+[![Version](https://img.shields.io/github/v/release/summit-leen/dsh-purge-ios?label=version)](https://github.com/summit-leen/dsh-purge-ios/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+
 > This plugin supports **Fish Pocket** only. The drill console and attack package have been removed.
 
 
