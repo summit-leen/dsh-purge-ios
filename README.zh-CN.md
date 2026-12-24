@@ -1,8 +1,10 @@
 # dsh-purge-ios
 
+> 本插件仅支持 **Fish Pocket**。演练台和攻击包已移除。
+
 **1.8.9-ios.4** 正式版 · [下载安装包](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz) · [SHA256 校验清单](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/SHA256SUMS.txt) · [发行说明](./docs/releases/1.8.9-ios.4.md) · [English](./README.en.md)
 
-当 iPhone 上的 DSH 引擎只读时，插件会在当前配置中创建可写副本，保留原引擎文件。副本切换前会检查依赖版本和加载结果，意外中断后可在下次维护时恢复。本版不包含演练台和配套工具。
+当 iPhone 上的 DSH 引擎只读时，插件会在当前配置中创建可写副本，保留原引擎文件。副本切换前会检查依赖版本和加载结果，意外中断后可在下次维护时恢复。
 
 ## 在 Fish Pocket 安装
 
@@ -32,9 +34,9 @@
 
 “未验证版本”指宿主版本尚未通过全部兼容性检查。“重启后检查通过”指当前副本已通过重启后的完整性检查。不同宿主的包数和占用空间可能不同，实际功能请在会话中确认。
 
-## 其他安装方式
+## 开发者测试环境
 
-适配 **DSH Desktop 0.2.2-rc.4** 系列的只读引擎。使用 DSH CLI 时，将 `<profile>` 替换为已有配置名。
+桌面和 Linux 环境仅用于复现只读引擎问题。以下测试步骤适配 **DSH Desktop 0.2.2-rc.4** 系列。使用 DSH CLI 时，将 `<profile>` 替换为已有配置名。
 
 ```sh
 dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz"

@@ -1,8 +1,10 @@
 # dsh-purge-ios
 
+> This plugin supports **Fish Pocket** only. The drill console and attack package have been removed.
+
 **1.8.9-ios.4** · [Download](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz) · [SHA256](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/SHA256SUMS.txt) · [Release notes](./docs/releases/1.8.9-ios.4.md) · [中文](./README.md)
 
-The plugin creates a writable copy of a read-only DSH engine in the active profile. It checks dependencies before switching packages and records each switch so an interrupted installation can recover. This release excludes the drill console and its companion tools.
+The plugin creates a writable copy of a read-only DSH engine in the active profile. It checks dependencies before switching packages and records each switch so an interrupted installation can recover.
 
 ## Install in Fish Pocket
 
