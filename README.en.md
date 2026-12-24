@@ -56,20 +56,12 @@ See [recovery and rollback](./docs/self-heal.md). Update checks can contact remo
 
 ## License and attribution
 
-This repository is **source-available and non-commercial** — not OSI open source:
+This repository is licensed under the **MIT License**:
 
-| Scope | License |
-|---|---|
-| Upstream 1.8.0 code as-is (panel, patch table, original `core.js` / `index.js`) | MIT, see [`LICENSE`](./LICENSE) |
-| Everything added by this fork (`lib/ios/**`, `bin/`, `scripts/`, `test/ios-*`, these docs) | MIT plus additional terms, see [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md) (Chinese text governs) |
+- Upstream `dsh-purge` 1.8.9 code as-is (panel, patch table, original `core.js` / `index.js`) remains copyright of the original authors and upstream contributors;
+- Everything added by this fork (`lib/ios/**`, `bin/`, `scripts/`, `test/ios-*`, these docs) is also released under the MIT License.
 
-The added parts are **not licensed for any commercial or for-profit use**: no selling, no paid distribution, no use in for-profit products or internal production, no paid hosting / deployment / support / SaaS, no bundling into commercial software, hardware, paid apps or courses, and no monetization through ads, subscriptions or donations. Commercial use requires prior written permission.
-
-**No illegal use**, in any jurisdiction: no unauthorized access to or modification of someone else's devices, systems or data, no circumventing license checks or security mechanisms, no infringement of intellectual property or privacy, no malware, fraud or network attacks.
-
-The MIT grant on upstream code is unaffected by these additional terms and cannot be retroactively narrowed; where the two disagree, the table above decides.
-
-Credits are kept in [`NOTICE.md`](./NOTICE.md), [`CONTRIBUTORS.md`](./CONTRIBUTORS.md) and the `contributors` field of `package.json`.
+See [`LICENSE`](./LICENSE) for the full text. Credits are kept in [`NOTICE.md`](./NOTICE.md), [`CONTRIBUTORS.md`](./CONTRIBUTORS.md) and the `contributors` field of `package.json`.
 Before sending a PR, read [`CONTRIBUTING.md`](./CONTRIBUTING.md): `npm run ci` must be green and the four hard constraints must hold.
 
 For use only on machines **you own and are authorized to modify**.

@@ -35,9 +35,9 @@ npm run ci
 
 ## 授权确认 / Licensing
 
-- [ ] 我同意本贡献按本仓库条款发布：上游代码 MIT，**iOS 新增部分适用 [`LICENSE-NONCOMMERCIAL.md`](../blob/main/LICENSE-NONCOMMERCIAL.md)**（禁止商用、盈利与违法用途）
+- [ ] 我同意本贡献按本仓库的 MIT 许可证发布
 - [ ] 我拥有所提交内容的权利，或已获授权，未包含许可不兼容的第三方代码
-- [ ] 这不是把非商用条款改宽的改动，也不是绕过他人设备安全机制的功能
+- [ ] 这不是绕过他人设备安全机制的功能
 
 <!--
 提交前自查 / Before you submit:

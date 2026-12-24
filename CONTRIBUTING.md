@@ -53,14 +53,13 @@ node scripts/apply-ios-hooks.mjs --check
 
 提交 PR 即表示你同意：
 
-- 你的贡献按本仓库的授权方式发布：上游代码部分 MIT，**iOS 新增部分适用 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)**；
+- 你的贡献按本仓库的 MIT 许可证发布（与上游代码一致）；
 - 你拥有所提交内容的权利，或已获得授权；不包含从别处抄来的、许可不兼容的代码；
 - 你的署名会记入 [`CONTRIBUTORS.md`](./CONTRIBUTORS.md)。
 
 ## 六、不接受的内容
 
 - 任何绕过他人设备安全机制、破解授权校验、越狱他人设备的代码或教程；
-- 用于商业分发、付费部署、SaaS 化的改造（含把非商用条款改宽的 PR）；
 - 与 iOS 只读宿主无关的重构、格式化大范围 diff、依赖升级；
 - 把上游 `README.upstream.md`、`NOTICE.md`、`LICENSE` 改动成另一种许可的 PR。
 
@@ -81,4 +80,4 @@ $DSH_HOME/dsh-purge-ios/state.json 的 phase / complete / engineFingerprint
 
 ## English summary
 
-Issues and PRs are welcome. Run `npm run ci` before submitting — hooks, the full test suite, the panel bundle and the pack manifest must all pass. Four rules are non-negotiable: never write to `/opt`, always mirror the whole `@deepseek-ai` scope, never import the copy in-process, and never change the package identity (`dsh-purge-ios`, `SOURCE_REPO`, update source, `cordis.patch.yml` self-references). Upstream file changes go through `scripts/sync-upstream.mjs`, not hand edits. By submitting a PR you agree that your contribution is published under this repository's terms: MIT for upstream code, [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md) for the iOS-specific additions — no commercial or for-profit use, no illegal use.
+Issues and PRs are welcome. Run `npm run ci` before submitting — hooks, the full test suite, the panel bundle and the pack manifest must all pass. Four rules are non-negotiable: never write to `/opt`, always mirror the whole `@deepseek-ai` scope, never import the copy in-process, and never change the package identity (`dsh-purge-ios`, `SOURCE_REPO`, update source, `cordis.patch.yml` self-references). Upstream file changes go through `scripts/sync-upstream.mjs`, not hand edits. By submitting a PR you agree that your contribution is published under the MIT License.

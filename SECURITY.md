@@ -44,7 +44,7 @@
 ## 安全边界提醒 / Boundaries
 
 - 只在**你自己拥有并获授权**的设备上使用；
-- 不要用它绕过他人设备的安全机制或软件授权校验，这类用法不在支持范围，也不在授权范围（见 [`LICENSE-NONCOMMERCIAL.md`](./LICENSE-NONCOMMERCIAL.md)）；
+- 不要用它绕过他人设备的安全机制或软件授权校验，这类用法不在支持范围内；
 - 安装第三方修改版前先核对 `sha256`，本仓库 Release 附 `.sha256` 文件。
 
 ---
@@ -63,4 +63,4 @@
 
 **Timeline:** acknowledgement within 3 business days, triage within 7, fix or mitigation targeting 30 days depending on severity. Fixes are noted in release notes and `CHANGELOG.md`, with credit unless you ask to stay anonymous.
 
-**Boundaries:** use only on devices you own and are authorized to modify; do not use it to bypass someone else's security controls or license checks — that is outside both the supported and the licensed scope. Verify the `sha256` (shipped alongside each release asset) before installing any third-party build.
+**Boundaries:** use only on devices you own and are authorized to modify; do not use it to bypass someone else's security controls or license checks — that is outside the supported scope. Verify the `sha256` (shipped alongside each release asset) before installing any third-party build.

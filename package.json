@@ -45,7 +45,6 @@
     "scripts/bootstrap-install.mjs",
     "scripts/install.sh",
     "scripts/install.ps1",
-    "LICENSE-NONCOMMERCIAL.md",
     "README.en.md",
     "docs/preview/dock-clean.png",
     "docs/preview/settings.png",
