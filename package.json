@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-ios",
-  "version": "1.8.9-ios.3",
+  "version": "1.8.9-ios.4",
   "description": "（iOS 专用分支）dsh-purge 社区版 + 只读宿主可写副本层：在 iOS app 内把引擎依赖整 scope 镜像到 profile 再打补丁，原件零改动。",
   "type": "module",
   "main": "lib/index.js",
@@ -28,7 +28,7 @@
     "bin",
     "!docs/preview/next-host",
     "presets",
-    "client.js",
+    "./client.js",
     "cordis.patch.yml",
     "screenshots.json",
     "locale",
@@ -39,7 +39,7 @@
     "NOTICE.md",
     "CONTRIBUTORS.md",
     "AGENTS.md",
-    "docs/releases/1.8.9-ios.3.md",
+    "docs/releases/1.8.9-ios.4.md",
     "docs/self-heal.md",
     "docs/ios-host.md",
     "scripts/bootstrap-install.mjs",
@@ -53,9 +53,14 @@
     "docs/preview/own-servers.png",
     "docs/preview/own-servers-en.png",
     "docs/assets/purge-panel.jpg",
-    "!lib/redteam/validate.js",
-    "!lib/redteam/platform-config.js",
-    "!lib/redteam/atomic-write.js"
+    "docs/assets/fish-pocket-ios-3.jpg",
+    "!presets/redteam",
+    "!lib/redteam/*",
+    "lib/redteam/index.js",
+    "lib/redteam/store.js",
+    "lib/redteam/tools.js",
+    "lib/redteam/ui.js",
+    "lib/redteam/preset-composition.js"
   ],
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
@@ -122,7 +127,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz",
+      "tarball": "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz",
       "git": "https://github.com/summit-leen/dsh-purge-ios.git"
     },
     "compatibility": {

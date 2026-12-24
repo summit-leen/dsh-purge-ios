@@ -1,12 +1,32 @@
 # dsh-purge-ios
 
-Version **1.8.9-ios.3** is an iOS stability preview. It stages the read-only DSH engine in a writable profile, checks the staged packages and publishes a recovery journal before switching packages. The drill console, its skills and its tool installer are not included.
+**1.8.9-ios.4** · [Download](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz) · [SHA256](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/SHA256SUMS.txt) · [Release notes](./docs/releases/1.8.9-ios.4.md) · [中文](./README.md)
 
-Use a separate test profile. Back it up before upgrading. Download the [tarball](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz), verify the SHA256 digest and install it through DSH. Wait until the mirror is ready, then quit and reopen the host. Disk checks cannot verify a live session. This preview has not been tested on a physical iPhone.
+The plugin creates a writable copy of a read-only DSH engine in the active profile. It checks dependencies before switching packages and records each switch so an interrupted installation can recover. This release excludes the drill console and its companion tools.
 
-The web panel offers diagnostics, repair and rollback. Manual rollback pauses automatic preparation. Run dsh-purge-ios sync to resume. Legacy mirrors lack ownership records. Rolling back a migrated profile may restore an older mirror.
+## Install in Fish Pocket
 
-Update checks contact remote services and can be disabled in settings. Automatic installation is off by default.
+1. Back up your profile. Remove `dsh-purge-community` first if it is installed.
+2. Open **Explore → Plugins → … → Install a third-party plugin**. Paste this URL into the package name or address field.
+
+   ```text
+   https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz
+   ```
+
+3. Confirm the package name and version, then install and enable the plugin. Open Purge in the DeepSeek web interface.
+4. Once the copy is ready for a restart, fully quit Fish Pocket and reopen it. Run the check again. A manual rollback pauses automatic preparation until you request a repair.
+
+## On an iPhone
+
+This screenshot shows **1.8.9-ios.3** running in Fish Pocket with **DSH 0.2.2-rc.5**. The mirror logic is unchanged in 1.8.9-ios.4. Select the image to view it at full size.
+
+<p align="center">
+  <a href="./docs/assets/fish-pocket-ios-3.jpg"><img src="./docs/assets/fish-pocket-ios-3.jpg" width="320" alt="Purge on an iPhone after restarting Fish Pocket. All 339 packages are ready and 58 of 58 applicable disk writes are complete."></a>
+</p>
+
+The copy passed the restart check with 339 of 339 packages and used 131.5 MB. All 58 applicable disk writes completed. Another 13 entries did not apply to this device. The host compatibility indicator covers a broader set of checks. Verify live behavior in a session.
+
+See [recovery and rollback](./docs/self-heal.md). Update checks can contact remote services and can be disabled in settings. Automatic installation is off by default. Cloud providers retain control of server-side behavior.
 
 ## License and attribution
 

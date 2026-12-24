@@ -26,6 +26,15 @@ try {
 
   if (pkg.name !== sourceManifest.name || pkg.version !== sourceManifest.version) throw Error("Packed artifact does not match current manifest");
 
+  // Old, git-ignored files can still enter a local npm pack when a parent directory is included.
+  const compat = ["index.js", "preset-composition.js", "store.js", "tools.js", "ui.js"];
+  const packed = fs.readdirSync(path.join(pkgDir, "lib/redteam")).sort();
+  if (JSON.stringify(packed) !== JSON.stringify(compat)) throw Error("Unexpected legacy entry in tarball");
+  for (const rel of ["presets/redteam", "skills/redteam", "scripts/redteam-setup.sh"]) {
+    if (fs.existsSync(path.join(pkgDir, rel))) throw Error("Unexpected legacy asset: " + rel);
+  }
+  ok("旧入口清单与发行范围一致");
+
   // The standalone bootstrap invokes migrate before npm has installed yaml or peers.
   const bootstrapHome = path.join(tmp,"bootstrap-home"), profile = path.join(bootstrapHome,"profiles/desktop");
   fs.mkdirSync(profile,{recursive:true});fs.writeFileSync(path.join(profile,"package.json"),"{}");

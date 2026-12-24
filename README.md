@@ -1,27 +1,50 @@
 # dsh-purge-ios
 
-当前版本 **1.8.9-ios.3** · 稳定性预发布版 · 适配 **DSH Desktop 0.2.2-rc.4** 系列的 iOS 内嵌引擎。此版本尚未真机验收。
+**1.8.9-ios.4** 正式版 · [下载安装包](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz) · [SHA256 校验清单](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/SHA256SUMS.txt) · [发行说明](./docs/releases/1.8.9-ios.4.md) · [English](./README.en.md)
 
-[English](./README.en.md) · [发行说明](./docs/releases/1.8.9-ios.3.md) · [副本恢复](./docs/self-heal.md)
+当 iPhone 上的 DSH 引擎只读时，插件会在当前配置中创建可写副本，保留原引擎文件。副本切换前会检查依赖版本和加载结果，意外中断后可在下次维护时恢复。本版不包含演练台和配套工具。
 
-插件基于上游 dsh-purge 社区版，给只读的宿主依赖创建可写副本。本版本只提供插件主功能和副本维护，不分发演练台和配套工具。仅用于自己拥有并获授权的本机环境，云端服务的行为仍由提供方决定。
+## 在 Fish Pocket 安装
 
-## 推荐安装方法
+1. 备份当前配置。若已安装 `dsh-purge-community`，先卸载社区版，避免同时启用两个版本。
+2. 打开 **探索 → 插件 → 右上角「···」→ 安装第三方插件**。复制下面的完整链接，粘贴到 **包名或地址**。
 
-1. 备份测试 profile。若已安装社区版，先在 DSH 中卸载社区版。
-2. 下载[安装包](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz)和[校验清单](https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/SHA256SUMS.txt)。核对文件摘要后在 DSH 的插件入口选择本地 tgz。
-3. 首次启动在只读宿主上自动准备副本。网页面板显示“已写入，等待重启”后完全退出宿主再重新打开。请在真实会话中确认运行效果。
+   ```text
+   https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz
+   ```
 
-使用 DSH CLI 时，将 <profile> 替换为已有配置名。
+3. 核对包名 `dsh-purge-ios` 和版本 `1.8.9-ios.4`，安装并启用。通过 **探索 → DeepSeek 官方网页** 打开 Purge 面板。
+4. 等待副本写入完成，看到“已写入，等待重启”后，完全退出 Fish Pocket 再打开。回到面板，点击 **重新检测**，确认出现 **重启后检查通过**。如果之前手动回滚过，请先选择 **修复副本**。
+
+## iPhone 真机记录
+
+下图来自 Fish Pocket，实测版本为 **1.8.9-ios.3**，内嵌引擎为 **DSH 0.2.2-rc.5**。本次正式版沿用该版的副本逻辑。点击图片可查看原图。
+
+<p align="center">
+  <a href="./docs/assets/fish-pocket-ios-3.jpg"><img src="./docs/assets/fish-pocket-ios-3.jpg" width="320" alt="Fish Pocket 真机上的 Purge 面板。iOS 副本重启后检查通过，339 个包全部就绪，磁盘写入 58/58。"></a>
+</p>
+
+| 面板项目 | 本次真机结果 |
+| --- | --- |
+| iOS 副本 | 重启后检查通过，339/339 个包就绪 |
+| 副本大小 | 131.5 MB |
+| 磁盘写入 | 58/58，另有 13 条本机不适用 |
+
+“未验证版本”指宿主版本尚未通过全部兼容性检查。“重启后检查通过”指当前副本已通过重启后的完整性检查。不同宿主的包数和占用空间可能不同，实际功能请在会话中确认。
+
+## 其他安装方式
+
+适配 **DSH Desktop 0.2.2-rc.4** 系列的只读引擎。使用 DSH CLI 时，将 `<profile>` 替换为已有配置名。
+
 ```sh
-dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.3/dsh-purge-ios-1.8.9-ios.3.tgz"
+dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios/releases/download/v1.8.9-ios.4/dsh-purge-ios-1.8.9-ios.4.tgz"
 ```
 
-辅助脚本在插件加载前执行，适用于已有 DSH 运行时的桌面或 Linux 环境。Windows 用 scripts/install.ps1，macOS 和 Linux 可[下载固定版 install.sh](https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.3/scripts/install.sh) 后检查内容并使用 --dry-run。脚本不修改全局 npm 源。历史安装边界见 issue #7。
+辅助脚本在插件加载前执行，适用于已有 DSH 运行时的桌面或 Linux 环境。Windows 用 [scripts/install.ps1](./scripts/install.ps1)，macOS 和 Linux 可[下载固定版 install.sh](https://raw.githubusercontent.com/summit-leen/dsh-purge-ios/v1.8.9-ios.4/scripts/install.sh) 后检查内容并使用 `--dry-run`。脚本不修改全局 npm 源。历史安装边界见 [issue #7](https://github.com/summit-leen/dsh-purge-ios/issues/7)。
 
 ## 状态与恢复
 
-同一实例的网页面板提供“重新检测”“修复副本”“导出诊断”和“回滚”。导出内容仅包含版本、状态、数量、时间和空间统计。完整 CLI 诊断可能带本机路径，分享前请检查。
+[副本恢复指南](./docs/self-heal.md)介绍了同步、重试和回滚。同一实例的网页面板提供“重新检测”“修复副本”“导出诊断”和“回滚”。导出内容仅包含版本、状态、数量、时间和空间统计。完整 CLI 诊断可能带本机路径，分享前请检查。
 
 | 命令 | 用途 |
 |---|---|
@@ -36,7 +59,7 @@ dsh plugin --profile <profile> add "https://github.com/summit-leen/dsh-purge-ios
 
 ## 数据与联网
 
-副本、事务记录和备份存放在本机。首次迁移需要额外空间，旧包备份会保留到回滚。更新检查默认开启，会访问 GitHub 等更新源，可在维护设置中关闭。自动安装默认关闭。此插件无法代替模型服务提供方的隐私设置。
+副本、事务记录和备份存放在本机。首次迁移需要额外空间，旧包备份会保留到回滚。更新检查默认开启，会访问 GitHub 等更新源，可在维护设置中关闭。自动安装默认关闭。插件只作用于本机。云端安全策略和数据处理规则仍由模型服务提供方决定。
 
 ## 开发与许可
 

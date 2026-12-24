@@ -1,6 +1,6 @@
 # iOS 副本恢复
 
-适用于 1.8.9-ios.3 预发布版。副本保存在插件所在 profile 的 node_modules。插件的清单、事务、原始包备份和诊断信息在 $DSH_HOME/dsh-purge-ios 下。
+适用于 1.8.9-ios.4 正式版。副本保存在插件所在 profile 的 node_modules。插件的清单、事务、原始包备份和诊断信息在 $DSH_HOME/dsh-purge-ios 下。
 
 ## 启动与修复
 

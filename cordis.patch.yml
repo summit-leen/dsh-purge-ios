@@ -1,6 +1,6 @@
 # dsh-purge bundle patch
 #
-# iOS 稳定性预发布版。演练台子入口仅为旧配置保留，默认停用。
+# iOS 正式版。演练台子入口仅为旧配置保留，默认停用。
 # 只装 dsh-purge，不外接、不 link 其它红队包。
 
 # 关掉旧的独立红队包行（若用户以前装过 dsh-redteam-mode）
