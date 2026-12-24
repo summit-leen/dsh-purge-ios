@@ -40,7 +40,7 @@
 下图来自 Fish Pocket，实测版本为 **1.8.9-ios.3**，内嵌引擎为 **DSH 0.2.2-rc.5**。本次正式版沿用该版的副本逻辑。点击图片可查看原图。
 
 <p align="center">
-  <a href="./docs/assets/fish-pocket-ios-3.jpg"><img src="./docs/assets/fish-pocket-ios-3.jpg" width="320" alt="Fish Pocket 真机上的 Purge 面板。iOS 副本重启后检查通过，339 个包全部就绪，磁盘写入 58/58。"></a>
+  <a href="./docs/assets/fish-pocket-purge-panel.jpg"><img src="./docs/assets/fish-pocket-purge-panel.jpg" width="320" alt="Fish Pocket 真机上的 Purge 面板。iOS 副本重启后检查通过，339 个包全部就绪，磁盘写入 58/58。"></a>
 </p>
 
 | 面板项目 | 本次真机结果 |

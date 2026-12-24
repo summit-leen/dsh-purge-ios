@@ -40,7 +40,7 @@ Fast path: copy the archive URL → install and enable it in Fish Pocket → ful
 This screenshot shows **1.8.9-ios.3** running in Fish Pocket with **DSH 0.2.2-rc.5**. The mirror logic is unchanged in 1.8.9-ios.4. Select the image to view it at full size.
 
 <p align="center">
-  <a href="./docs/assets/fish-pocket-ios-3.jpg"><img src="./docs/assets/fish-pocket-ios-3.jpg" width="320" alt="Purge on an iPhone after restarting Fish Pocket. All 339 packages are ready and 58 of 58 applicable disk writes are complete."></a>
+  <a href="./docs/assets/fish-pocket-purge-panel.jpg"><img src="./docs/assets/fish-pocket-purge-panel.jpg" width="320" alt="Purge on an iPhone after restarting Fish Pocket. All 339 packages are ready and 58 of 58 applicable disk writes are complete."></a>
 </p>
 
 The copy passed the restart check with 339 of 339 packages and used 131.5 MB. All 58 applicable disk writes completed. Another 13 entries did not apply to this device. The host compatibility indicator covers a broader set of checks. Verify live behavior in a session.
